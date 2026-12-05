@@ -1,0 +1,17 @@
+# Thư mục build và file biên dịch
+build/
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# File cấu hình máy cá nhân của Eclipse (tùy chọn: giữ lại nếu cả nhóm dùng chung cấu hình Eclipse)
+.settings/
+.classpath
+.project
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

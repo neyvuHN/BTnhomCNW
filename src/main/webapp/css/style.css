@@ -1,0 +1,123 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 20px;
+    color: #333;
+}
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 24px 30px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+.topbar a {
+    margin-left: 12px;
+    text-decoration: none;
+    color: #1e6fb8;
+    font-weight: bold;
+}
+h2 {
+    margin-top: 0;
+    color: #222;
+}
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.filter-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+input[type="text"],
+input[type="password"],
+input[type="date"],
+input[type="number"],
+select {
+    padding: 7px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+}
+input[readonly] {
+    background-color: #e9ecef;
+    color: #555;
+}
+.btn {
+    display: inline-block;
+    padding: 7px 14px;
+    background-color: #2374b9;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+}
+.btn:hover {
+    background-color: #1a5c94;
+}
+.btn-secondary {
+    background-color: #6c757d;
+}
+.btn-danger {
+    background-color: #c9302c;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e0e0e0;
+    text-align: left;
+    font-size: 14px;
+}
+th {
+    background-color: #f1f3f5;
+}
+.form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.form-row label {
+    width: 160px;
+    font-weight: bold;
+}
+.form-row input[type="text"],
+.form-row input[type="password"],
+.form-row input[type="date"],
+.form-row input[type="number"],
+.form-row select {
+    width: 280px;
+}
+.error {
+    color: #c9302c;
+    background: #f9e6e6;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+}
+.empty-msg {
+    padding: 16px;
+    text-align: center;
+    color: #777;
+    font-style: italic;
+}
