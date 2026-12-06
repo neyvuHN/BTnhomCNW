@@ -1,0 +1,7 @@
+# Sao chep file nay thanh db.properties (cung thu muc src/main/java) neu may ban dung port/user/pass khac mac dinh.
+# File db.properties da duoc them vao .gitignore de tranh conflict khi push Git.
+db.host=localhost
+db.port=3306
+db.name=hotel_db
+db.user=root
+db.pass=

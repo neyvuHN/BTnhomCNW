@@ -2,11 +2,17 @@
 build/
 target/
 *.class
-*.jar
 *.war
 *.ear
 
-# File cấu hình máy cá nhân của Eclipse (tùy chọn: giữ lại nếu cả nhóm dùng chung cấu hình Eclipse)
+# Cho phép giữ thư viện JDBC / JSTL trong WEB-INF/lib nhưng ignore các jar ngoài
+*.jar
+!src/main/webapp/WEB-INF/lib/*.jar
+
+# Cấu hình DB riêng của từng máy (mỗi thành viên tự copy từ db.properties.example)
+src/main/java/db.properties
+
+# File cấu hình máy cá nhân của Eclipse
 .settings/
 .classpath
 .project
