@@ -1,0 +1,13 @@
+/* Auth Pages (Login / Register) */
+.auth-panel {
+    max-width: 500px;
+    margin: 28px auto;
+}
+
+.auth-demo-box {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 13px;
+    color: var(--text-secondary);
+}

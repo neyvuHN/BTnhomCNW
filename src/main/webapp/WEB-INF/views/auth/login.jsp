@@ -1,12 +1,12 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<jsp:include page="/WEB-INF/views/common/header.jsp" />
+<jsp:include page="/WEB-INF/views/common/customer-header.jsp" />
 
 <%
     String error = (String) request.getAttribute("ERROR");
     String prevUser = (String) request.getAttribute("username");
 %>
 
-<div class="panel" style="max-width: 500px; margin: 28px auto;">
+<div class="panel auth-panel">
     <div class="eyebrow">CỔNG XÁC THỰC HỆ THỐNG</div>
     <h2 style="font-size: 30px; margin-bottom: 6px;">Đăng nhập</h2>
     <p class="page-subtitle" style="margin-bottom: 20px;">
@@ -32,7 +32,7 @@
         </div>
     </form>
 
-    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: 13px; color: var(--text-secondary);">
+    <div class="auth-demo-box">
         <div class="eyebrow" style="margin-bottom: 8px;">TÀI KHOẢN MẪU (HOTEL_DB.SQL)</div>
         <div><strong>Admin:</strong> admin / 123456</div>
         <div><strong>Staff:</strong> staff1 / 123456</div>
@@ -40,4 +40,4 @@
     </div>
 </div>
 
-<jsp:include page="/WEB-INF/views/common/footer.jsp" />
+<jsp:include page="/WEB-INF/views/common/customer-footer.jsp" />

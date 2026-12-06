@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List, java.time.LocalDate, model.RoomType, model.User, utils.AuthUtils" %>
-<jsp:include page="/WEB-INF/views/common/header.jsp" />
+<jsp:include page="/WEB-INF/views/common/customer-header.jsp" />
 
 <%
     String ctx = request.getContextPath();
@@ -27,7 +27,7 @@
             </p>
         </div>
         <div class="hero-right">
-            <img src="<%= ctx %>/images/hero-room.jpg" alt="Aurore Boutique Hotel">
+            <img src="<%= ctx %>/assets/images/hero-room.jpg" alt="Aurore Boutique Hotel">
         </div>
     </div>
 
@@ -188,4 +188,4 @@
     </div>
 </section>
 
-<jsp:include page="/WEB-INF/views/common/footer.jsp" />
+<jsp:include page="/WEB-INF/views/common/customer-footer.jsp" />

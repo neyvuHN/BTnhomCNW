@@ -66,53 +66,77 @@ Database `hotel_db` (charset `utf8mb4_unicode_ci`, engine `InnoDB`) gồm **16 b
 - `utils/DBUtils.java` – Đọc `db.properties` (nếu có) hoặc fallback `localhost:3306/hotel_db`, `root`, mật khẩu rỗng; có thêm `rollbackQuietly(Connection)` hỗ trợ giao dịch (transaction).
 - `utils/AuthUtils.java` – Kiểm tra login, `getSessionCustomerId()`, `isCustomer()`, `isStaff()`, `isAdmin()`, `isStaffOrAdmin()` (Admin có toàn bộ quyền Staff theo Mục 2.4), `getDashboardPathByRole()`.
 - `filter/AuthFilter.java` – Chặn theo prefix URL:
-  - Công khai cho `Guest`: `/`, `/home`, `/rooms`, `/room-detail`, `/login`, `/register`, `/logout`, `/css/*`, `/js/*`, `/images/*`.
+  - Công khai cho `Guest`: `/`, `/home`, `/rooms`, `/room-detail`, `/login`, `/register`, `/logout`, `/assets/*`.
   - `/customer/*` → Chỉ `Customer`.
   - `/staff/*` → `Staff` hoặc `Admin`.
   - `/admin/*` → Chỉ `Admin`.
-  - Trả về HTTP 403 (`error-403.jsp`) khi sai quyền; tự động đăng xuất nếu tài khoản bị `Locked`.
+  - Trả về HTTP 403 (`error.jsp`) khi sai quyền; tự động đăng xuất nếu tài khoản bị `Locked`.
 
 ### C. Bộ 16 Model (`src/main/java/model/`)
 - `User.java`, `Customer.java`, `RoomType.java`, `Room.java`, `Booking.java`, `Stay.java`, `RoomUpgrade.java`, `Service.java`, `StayService.java`, `Invoice.java`, `Payment.java`, `RoomMaintenanceLog.java`, `LoyaltyTransaction.java`, `Notification.java`, `Review.java`, `SystemPolicy.java`.
 
 ### D. DAO & Controller nền tảng đã chạy được
 - `dao/UserDAO.java`, `dao/CustomerDAO.java`, `dao/RoomTypeDAO.java`
-- `controller/auth/HomeServlet.java` (`GET /home` – nạp động danh sách loại phòng & tổng số phòng nếu DB đã sẵn sàng)
+- `controller/auth/HomeServlet.java` (`GET /home` – nạp động danh sách loại phòng & tổng số phòng từ DB)
+- `controller/auth/RoomSearchServlet.java` (`GET /rooms` – tra cứu, lọc & đề xuất hạng phòng khả dụng theo ngày, số khách, số phòng, ngân sách)
 - `controller/auth/LoginServlet.java` (`GET/POST /login` – tự nạp `LOGIN_USER` và `LOGIN_CUSTOMER_ID` vào session)
 - `controller/auth/LogoutServlet.java` (`GET /logout`)
 - `controller/customer/CustomerDashboardServlet.java` (`GET /customer/dashboard`)
 - `controller/staff/StaffDashboardServlet.java` (`GET /staff/dashboard`)
 - `controller/admin/AdminDashboardServlet.java` (`GET /admin/dashboard`)
 
-### E. Giao diện JSP, CSS, JS & Hình ảnh dùng chung (`src/main/webapp/`)
+### E. Cấu trúc Giao diện, Layout & Assets (`src/main/webapp/`)
 - `index.jsp` (redirect `/home`)
-- `images/hero-room.jpg` (ảnh hero phong cách Boutique Hospitality)
-- `css/style.css` (Design System **Aurore Boutique Hotel** dùng chung cho toàn hệ thống)
-- `js/validation.js` (hàm kiểm tra ngày nhận/trả và định dạng VNĐ phía client theo Mô hình 2)
-- `WEB-INF/views/common/header.jsp`, `footer.jsp`, `error-403.jsp`
-- `WEB-INF/views/public/home.jsp`, `WEB-INF/views/auth/login.jsp`
+- `WEB-INF/web.xml` (cấu hình `<error-page>` 403/404/500 trỏ về `error.jsp`; **không khai báo Servlet/Filter tại đây**)
+- `assets/images/hero-room.jpg` (ảnh hero trang chủ)
+- `assets/js/validation.js` (validate ngày nhận/trả, format VNĐ, Custom Boutique Calendar, Custom Select Dropdown, helper `openModal`/`closeModal`)
+- `assets/css/` (tách theo tầng, chỉ tạo file đang dùng):
+  - `base/`: `variables.css`, `reset.css`, `typography.css`
+  - `components/`: `buttons.css`, `forms.css`, `tables.css`, `badges.css`, `cards.css`, `modal.css`, `datepicker-select.css`
+  - `layouts/`: `customer-layout.css`, `admin-layout.css`
+  - `pages/`: `home.css`, `auth.css` *(các file như `calendar.css`, `booking.css`, `reports.css` sẽ tạo khi code chức năng tương ứng)*
+  - `main.css` (gom `base/*` + `components/*`)
+- `WEB-INF/views/common/`:
+  - `customer-header.jsp` & `customer-footer.jsp` (Layout Top Navbar cho **Guest, Customer, Auth**)
+  - `admin-header.jsp` & `admin-footer.jsp` (Layout Sidebar + Topbar cho **Staff & Admin**, phân nhóm quyền rõ ràng)
+  - `error.jsp` (trang lỗi dùng chung cho 403 / 404 / 500)
+- `WEB-INF/views/public/home.jsp`, `WEB-INF/views/public/rooms.jsp`, `WEB-INF/views/auth/login.jsp`
 - `WEB-INF/views/customer/dashboard.jsp`, `WEB-INF/views/staff/dashboard.jsp`, `WEB-INF/views/admin/dashboard.jsp`
 
 ---
 
-## 4. Quy chuẩn giao diện dùng chung (Boutique Hospitality Design System)
+## 4. Quy chuẩn giao diện & Lưu ý thống nhất khi 2 bên (hoặc AI) code Bước 2
 
-Để mọi trang mới của cả 2 thành viên (dù là Customer, Staff hay Admin) giữ đúng 1 phong cách đồng bộ **Aurore Boutique Hotel**, khi tạo JSP mới chỉ cần:
-1. Nhúng `<jsp:include page="/WEB-INF/views/common/header.jsp" />` ở đầu và `footer.jsp` ở cuối (hệ thống tự bọc `.page-shell`, font `Playfair Display` + `Be Vietnam Pro`, bảng màu nền ấm `#F7F5F0` và xanh rừng thông `#1F3B2D`).
-2. Sử dụng đúng các class có sẵn trong `css/style.css`:
-   - **Tiêu đề trang:** `.page-header` + `.eyebrow` (chữ nhỏ in hoa màu đồng `#9A7B56`) + `<h2>` + `.page-subtitle`.
-   - **Khối nội dung / Form / Bảng:** `.panel`, `.form-row`, `.toolbar`, `.filter-form`, `.table-wrap`.
-   - **Thẻ thông tin:** `.grid-cards` + `.card` + `.card-meta` + `.price-tag`.
-   - **Nút bấm & Nhãn trạng thái:** `.btn`, `.btn-outline`, `.btn-secondary`, `.btn-danger`, `.btn-sm`; `.badge` kèm `.badge-success`, `.badge-warning`, `.badge-danger`, `.badge-info`; thông báo `.error`, `.success`.
+### A. Chọn đúng Layout & Gắn CSS riêng theo trang
+1. **Trang cho Guest / Customer / Auth** (`home`, `rooms`, `login`, `register`, `customer/*`):
+   - Nhúng `<jsp:include page="/WEB-INF/views/common/customer-header.jsp" />` và `customer-footer.jsp`.
+2. **Trang cho Staff / Admin** (`staff/*`, `admin/*`):
+   - Nhúng `<jsp:include page="/WEB-INF/views/common/admin-header.jsp" />` và `admin-footer.jsp`.
+   - Trong Servlet, set `req.setAttribute("activeMenu", "<tên-mục>")` (vd `"bookings"`, `"calendar"`, `"stays"`, `"housekeeping"`, `"customers"`, `"reviews"`, `"room-types"`, `"admin-rooms"`, `"services"`, `"users"`, `"policies"`, `"stats"`) để Sidebar tự tô xanh mục đang mở.
+3. **Nạp CSS riêng (nếu cần):**
+   - Phần lớn các trang CRUD/bảng dùng luôn `main.css` + `admin-layout.css` là đủ, **không cần tạo thêm file CSS**.
+   - Nếu trang có giao diện đặc thù (ví dụ Lịch phòng `calendar.css`, Đặt phòng `booking.css`, Thống kê `reports.css`), tạo file trong `assets/css/pages/<ten-trang>.css` và trong Servlet set `req.setAttribute("pageCss", "<ten-trang>.css")` — header sẽ tự động nhúng thêm đúng file đó.
 
-*(Lưu ý: Trên thanh điều hướng trong `header.jsp` và danh sách đường dẫn công khai của `AuthFilter.java` đã đặt sẵn các đường dẫn quy ước cho Bước 2 như `/rooms`, `/register`, `/profile`, `/customer/bookings`, `/staff/bookings`, `/staff/calendar`, `/staff/stays`, `/admin/rooms`... Khi 2 bạn tách nhánh làm Bước 2 chỉ cần tạo đúng Servlet ứng với các URL đó.)*
+### B. Các lưu ý kỹ thuật BẮT BUỘC để không lỗi & không conflict
+1. **Không sửa tùy tiện file dùng chung:** Không sửa `base/*`, `components/*`, `layouts/*`, `AppConstants.java`, `AuthFilter.java`, `web.xml`, `hotel_db.sql` nếu chưa trao đổi với bạn còn lại. Nếu buộc phải bổ sung, làm gọn trên 1 commit nhỏ rồi merge `main` ngay để bên kia pull về.
+2. **Quy tắc viết CSS an toàn (chống vỡ giao diện trang khác):**
+   - Chỉ viết class theo module/component (vd `.cal-grid`, `.booking-summary`), **tránh đặt rule rộng trực tiếp lên tag HTML** (`div`, `table`, `button`, `input`, `a`) ở file ngoài `base/`.
+   - Các component có sẵn để tái sử dụng ngay: `.page-header`, `.eyebrow`, `.page-subtitle`, `.panel`, `.grid-cards`, `.card`, `.card-meta`, `.price-tag`, `.toolbar`, `.filter-form`, `.form-row`, `.table-wrap`, `.bt-table`, `.btn`, `.btn-outline`, `.btn-secondary`, `.btn-danger`, `.btn-sm`, `.badge-*`, `.error`, `.success`, `.bt-modal-backdrop` (`openModal(id)` / `closeModal(id)`), `class="boutique-select"`, `data-bt-date-input`.
+3. **Quy tắc viết thuộc tính `class` trong JSP (tránh lỗi HTML Formatter):**
+   - Khi chèn biểu thức Java `<%= ... %>` có chuỗi `"..."` vào thuộc tính `class` của thẻ HTML, **LUÔN dùng nháy đơn bao ngoài thuộc tính HTML**:  
+     `class='sidebar-link <%= "bookings".equals(am) ? "active" : "" %>'`  
+   - *Lý do:* Nếu dùng nháy kép `class="<%= "..." %>"` thì trình format HTML của IDE có thể cắt nhầm dấu `"` giữa chừng và ngắt dòng gây lỗi `String literal is not properly closed` (500 JSP).
+4. **Kiểm tra quyền sở hữu dữ liệu (Data Ownership – Mục 6):**
+   - Với mọi Servlet dưới `/customer/*` (xem chi tiết đơn, thanh toán cọc, hủy đơn, xem hóa đơn, đánh giá), luôn lấy `customerId` từ Session qua `AuthUtils.getSessionCustomerId(req)` và kiểm tra bản ghi có thuộc `customerId` đó hay không trước khi trả dữ liệu hoặc cập nhật DB. Không bao giờ chỉ dựa vào `id` truyền trên URL.
+5. **Tài nguyên tĩnh & Cache:**
+   - Mọi CSS/JS/ảnh mới đều đặt trong `src/main/webapp/assets/...` (đã mở quyền trong `AuthFilter`). Khi thay đổi CSS/JS dùng chung, có thể tăng biến `ver` trong `customer-header.jsp` / `admin-header.jsp` để trình duyệt nạp bản mới ngay.
 
 ---
 
 ## 5. Kết quả kiểm tra biên dịch
 
 - **Biên dịch toàn bộ mã nguồn Java (`javac` JDK 25 + `Tomcat 10.1 servlet-api.jar` + `mysql-connector-j-9.7.0.jar`):**
-  - Tổng số file Java: **29 file**
+  - Tổng số file Java: **31 file**
   - Kết quả: **Thành công (`EXIT_CODE=0`, 0 lỗi)**
 
 ---
@@ -138,5 +162,5 @@ Ranh giới tự nhiên nhất trong đề tài này là **thời điểm khách
 | **Điểm giao tiếp (chỉ vài hàm)** | Cung cấp sẵn các hàm chuẩn để Người B gọi:<br>• `BookingDAO.updateStatus(bookingId, status)`<br>• `RoomDAO.updateStatus(roomId, status)`<br>• `NotificationDAO.create(...)` | Khi xử lý Check-in / Check-out / Nâng cấp / Thanh toán đủ thì gọi các hàm đã chốt bên Người A (và lưu dữ liệu xuống DB theo schema chung) — **không sửa file DAO của Người A**. |
 
 *(Mẹo tiến độ: Đừng code hết 14 mục mới ghép. Chia làm 3 đợt để ghép sớm: **Đợt 1 (Luồng lõi):** Auth + CRUD Phòng/Loại phòng + Đặt phòng + Check-in/Check-out + Hóa đơn cơ bản; **Đợt 2:** Cọc/Hủy/NoShow + Dịch vụ phát sinh + Vệ sinh/Bảo trì; **Đợt 3:** Calendar + Đề xuất phòng + Upgrade + Loyalty + Thông báo + Đánh giá + Thống kê.)*
-- **Không tự ý sửa file của phần người kia hoặc file dùng chung** (`AppConstants.java`, `AuthFilter.java`, `header.jsp`, `style.css`, `hotel_db.sql`). Nếu buộc phải bổ sung vào file chung, trao đổi trước, cập nhật gọn trên 1 commit nhỏ rồi merge `main` ngay để người kia `git pull origin main`.
-- Nếu màn hình có CSS/JS phức tạp (ví dụ Lịch đặt phòng Calendar), tạo file riêng (`css/calendar.css`, `js/calendar.js`) và nhúng riêng trong trang JSP đó thay vì sửa `style.css` chung.
+- **Không tự ý sửa file của phần người kia hoặc file dùng chung** (`AppConstants.java`, `AuthFilter.java`, `customer-header.jsp`, `admin-header.jsp`, `assets/css/base/*`, `assets/css/components/*`, `hotel_db.sql`). Nếu buộc phải bổ sung vào file chung, trao đổi trước, cập nhật gọn trên 1 commit nhỏ rồi merge `main` ngay để người kia `git pull origin main`.
+- Nếu màn hình có CSS/JS phức tạp (ví dụ Lịch đặt phòng Calendar), tạo file riêng (`assets/css/pages/calendar.css`, `assets/js/calendar.js`) và truyền `req.setAttribute("pageCss", "calendar.css")` trong Servlet thay vì sửa file CSS chung.

@@ -39,6 +39,16 @@ function formatVND(amount) {
     return num.toLocaleString("vi-VN") + " VNĐ";
 }
 
+function openModal(modalId) {
+    var el = document.getElementById(modalId);
+    if (el) el.classList.add("open");
+}
+
+function closeModal(modalId) {
+    var el = document.getElementById(modalId);
+    if (el) el.classList.remove("open");
+}
+
 /* ---------------- BOUTIQUE UI: CUSTOM SELECT & CALENDAR ---------------- */
 (function () {
     var WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];

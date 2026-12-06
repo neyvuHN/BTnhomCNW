@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List, model.RoomType, model.User, utils.AuthUtils" %>
-<jsp:include page="/WEB-INF/views/common/header.jsp" />
+<jsp:include page="/WEB-INF/views/common/customer-header.jsp" />
 
 <%
     String ctx = request.getContextPath();
@@ -153,4 +153,4 @@
     </div>
 <% } %>
 
-<jsp:include page="/WEB-INF/views/common/footer.jsp" />
+<jsp:include page="/WEB-INF/views/common/customer-footer.jsp" />

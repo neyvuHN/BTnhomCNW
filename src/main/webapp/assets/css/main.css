@@ -1,0 +1,16 @@
+/* ============================================================================
+ * AURORE BOUTIQUE HOTEL — CORE STYLESHEET ENTRY
+ * Nhúng file này trong mọi Layout; chỉ nạp thêm pages/<page>.css khi cần riêng.
+ * ============================================================================ */
+
+@import url('base/variables.css');
+@import url('base/reset.css');
+@import url('base/typography.css');
+
+@import url('components/buttons.css');
+@import url('components/forms.css');
+@import url('components/tables.css');
+@import url('components/badges.css');
+@import url('components/cards.css');
+@import url('components/modal.css');
+@import url('components/datepicker-select.css');

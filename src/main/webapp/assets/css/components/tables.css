@@ -1,0 +1,35 @@
+.table-wrap {
+    overflow-x: auto;
+}
+
+.bt-table,
+.panel table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+.bt-table th,
+.bt-table td,
+.panel table th,
+.panel table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+    font-size: 13.5px;
+}
+
+.bt-table th,
+.panel table th {
+    background-color: var(--bg-warm-tint);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.bt-table tbody tr:hover,
+.panel table tbody tr:hover {
+    background-color: #FAF9F6;
+}

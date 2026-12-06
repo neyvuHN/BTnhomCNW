@@ -98,14 +98,13 @@ public class AuthFilter implements Filter {
                 || path.equals("/login")
                 || path.equals("/register")
                 || path.equals("/logout")
-                || path.startsWith("/css/")
-                || path.startsWith("/js/")
-                || path.startsWith("/images/");
+                || path.startsWith("/assets/");
     }
 
     private void denyAccess(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
-        req.getRequestDispatcher("/WEB-INF/views/common/error-403.jsp").forward(req, resp);
+        req.setAttribute("errorCode", 403);
+        req.getRequestDispatcher("/WEB-INF/views/common/error.jsp").forward(req, resp);
     }
 }

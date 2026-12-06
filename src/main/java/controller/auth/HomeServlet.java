@@ -30,6 +30,7 @@ public class HomeServlet extends HttpServlet {
         req.setAttribute("roomTypes", roomTypes);
         req.setAttribute("totalRooms", totalRooms);
         req.setAttribute("isFullBleedPage", Boolean.TRUE);
+        req.setAttribute("pageCss", "home.css");
         req.setAttribute("activeMenu", "home");
         req.getRequestDispatcher("/WEB-INF/views/public/home.jsp").forward(req, resp);
     }

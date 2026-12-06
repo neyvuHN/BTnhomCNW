@@ -30,6 +30,7 @@ public class LoginServlet extends HttpServlet {
         if ("1".equals(req.getParameter("locked"))) {
             req.setAttribute("ERROR", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
         }
+        req.setAttribute("pageCss", "auth.css");
         req.setAttribute("activeMenu", "login");
         req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
     }
@@ -45,12 +46,14 @@ public class LoginServlet extends HttpServlet {
             if (user == null) {
                 req.setAttribute("ERROR", "Sai tên đăng nhập hoặc mật khẩu!");
                 req.setAttribute("username", username);
+                req.setAttribute("pageCss", "auth.css");
                 req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
                 return;
             }
             if (!userDAO.isActive(user)) {
                 req.setAttribute("ERROR", "Tài khoản đang bị khóa!");
                 req.setAttribute("username", username);
+                req.setAttribute("pageCss", "auth.css");
                 req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);
                 return;
             }
