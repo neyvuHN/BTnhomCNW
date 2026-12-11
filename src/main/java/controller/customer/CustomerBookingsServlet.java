@@ -33,7 +33,7 @@ public class CustomerBookingsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        User loginUser = AuthUtils.requireLogin(req, resp);
+        User loginUser = AuthUtils.requireCustomer(req, resp);
         if (loginUser == null) return;
 
         try {
@@ -49,7 +49,7 @@ public class CustomerBookingsServlet extends HttpServlet {
 
             String action = ValidationUtils.trimToEmpty(req.getParameter("action"));
             if ("new".equals(action)) {
-                prepareNewBookingForm(req, resp);
+                prepareNewBookingForm(req, resp, customerId);
                 return;
             }
             if ("detail".equals(action)) {
@@ -72,7 +72,7 @@ public class CustomerBookingsServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        User loginUser = AuthUtils.requireLogin(req, resp);
+        User loginUser = AuthUtils.requireCustomer(req, resp);
         if (loginUser == null) return;
 
         String action = ValidationUtils.trimToEmpty(req.getParameter("action"));
@@ -105,7 +105,7 @@ public class CustomerBookingsServlet extends HttpServlet {
         }
     }
 
-    private void prepareNewBookingForm(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+    private void prepareNewBookingForm(HttpServletRequest req, HttpServletResponse resp, int customerId) throws Exception {
         LocalDate today = LocalDate.now();
         Date checkIn = ValidationUtils.parseDateOrNull(req.getParameter("checkIn"));
         Date checkOut = ValidationUtils.parseDateOrNull(req.getParameter("checkOut"));
@@ -126,6 +126,7 @@ public class CustomerBookingsServlet extends HttpServlet {
                 checkIn, checkOut, guests, roomQty, null, null, "price_asc");
         List<RoomType> allRoomTypes = roomTypeDAO.findAllActive();
         Map<String, String> policyMap = bookingDAO.loadBookingPolicySummary();
+        Customer currentCustomer = customerDAO.findById(customerId);
 
         RoomType selectedRt = null;
         if (roomTypeId != null) {
@@ -153,6 +154,7 @@ public class CustomerBookingsServlet extends HttpServlet {
         req.setAttribute("availableRoomTypes", availableRoomTypes);
         req.setAttribute("allRoomTypes", allRoomTypes);
         req.setAttribute("policyMap", policyMap);
+        req.setAttribute("currentCustomer", currentCustomer);
         req.setAttribute("activeMenu", "bookings");
         req.getRequestDispatcher("/WEB-INF/views/customer/bookings.jsp").forward(req, resp);
     }
@@ -163,6 +165,11 @@ public class CustomerBookingsServlet extends HttpServlet {
         Integer guests = ValidationUtils.parseIntOrNull(req.getParameter("guests"));
         Date checkIn = ValidationUtils.parseDateOrNull(req.getParameter("checkIn"));
         Date checkOut = ValidationUtils.parseDateOrNull(req.getParameter("checkOut"));
+        String contactName = ValidationUtils.trimToEmpty(req.getParameter("contactName"));
+        String contactPhone = ValidationUtils.trimToEmpty(req.getParameter("contactPhone"));
+        String contactEmail = ValidationUtils.trimToNull(req.getParameter("contactEmail"));
+        String contactIdNumber = ValidationUtils.trimToNull(req.getParameter("contactIdNumber"));
+        String occupantNames = ValidationUtils.trimToNull(req.getParameter("occupantNames"));
         String specialRequests = ValidationUtils.trimToNull(req.getParameter("specialRequests"));
 
         String error = null;
@@ -178,12 +185,39 @@ public class CustomerBookingsServlet extends HttpServlet {
             error = "Số lượng phòng phải >= 1.";
         } else if (guests == null || guests < 1) {
             error = "Số lượng khách phải >= 1.";
+        } else if (contactName.length() < 2) {
+            error = "Vui lòng nhập họ tên người đặt phòng.";
+        } else if (!ValidationUtils.isValidPhone(contactPhone)) {
+            error = "Số điện thoại liên hệ không hợp lệ.";
+        } else if (contactEmail != null && !ValidationUtils.isValidEmail(contactEmail)) {
+            error = "Email liên hệ không hợp lệ.";
+        } else if (contactIdNumber != null && !ValidationUtils.isValidIdNumber(contactIdNumber)) {
+            error = "Số CCCD/CMND/Hộ chiếu phải gồm 8–20 ký tự chữ hoặc số.";
+        } else if (contactIdNumber != null && customerDAO.existsByIdNumber(contactIdNumber, customerId)) {
+            error = "Số giấy tờ tùy thân này đã tồn tại trên hồ sơ khác.";
         }
 
         if (error == null) {
             try {
+                Customer existingCust = customerDAO.findById(customerId);
+                if (existingCust != null) {
+                    existingCust.setFullName(contactName);
+                    existingCust.setPhone(contactPhone);
+                    if (contactEmail != null) existingCust.setEmail(contactEmail);
+                    if (contactIdNumber != null) existingCust.setIdNumber(contactIdNumber);
+                    customerDAO.update(existingCust);
+                }
+
+                String mergedRequests = specialRequests;
+                if (occupantNames != null) {
+                    String occPrefix = "Người lưu trú: " + occupantNames;
+                    mergedRequests = (mergedRequests != null && !mergedRequests.isEmpty())
+                            ? (occPrefix + " | " + mergedRequests)
+                            : occPrefix;
+                }
+
                 Booking created = bookingDAO.createOnlineBooking(
-                        customerId, roomTypeId, roomQty, guests, checkIn, checkOut, specialRequests);
+                        customerId, roomTypeId, roomQty, guests, checkIn, checkOut, mergedRequests);
                 resp.sendRedirect(req.getContextPath() + "/customer/bookings?action=detail&id=" + created.getBookingId() + "&created=1");
                 return;
             } catch (IllegalArgumentException | IllegalStateException ex) {
@@ -192,7 +226,7 @@ public class CustomerBookingsServlet extends HttpServlet {
         }
 
         req.setAttribute("ERROR", error);
-        prepareNewBookingForm(req, resp);
+        prepareNewBookingForm(req, resp, customerId);
     }
 
     private void handleDetail(HttpServletRequest req, HttpServletResponse resp, int customerId) throws Exception {
@@ -211,7 +245,9 @@ public class CustomerBookingsServlet extends HttpServlet {
         }
 
         if ("1".equals(req.getParameter("created"))) {
-            req.setAttribute("SUCCESS", "Đã gửi yêu cầu đặt phòng thành công! Đơn được tạm giữ chỗ 15 phút để chờ lễ tân xác nhận.");
+            Map<String, String> pol = bookingDAO.loadBookingPolicySummary();
+            String holdMins = pol.getOrDefault("pending_hold_minutes", String.valueOf(AppConstants.DEFAULT_HOLD_MINUTES));
+            req.setAttribute("SUCCESS", "Đã gửi yêu cầu đặt phòng thành công! Đơn được tạm giữ chỗ " + holdMins + " phút để chờ lễ tân xác nhận.");
         } else if ("1".equals(req.getParameter("depositSubmitted"))) {
             req.setAttribute("SUCCESS", "Đã gửi giao dịch thanh toán đặt cọc! Vui lòng chờ lễ tân kiểm tra và xác nhận.");
         }
@@ -309,13 +345,19 @@ public class CustomerBookingsServlet extends HttpServlet {
     private void loadBookingList(HttpServletRequest req, HttpServletResponse resp, int customerId) throws Exception {
         String keyword = ValidationUtils.trimToEmpty(req.getParameter("keyword"));
         String status = ValidationUtils.trimToEmpty(req.getParameter("status"));
+        Date checkInFrom = ValidationUtils.parseDateOrNull(req.getParameter("checkInFrom"));
+        Date checkInTo = ValidationUtils.parseDateOrNull(req.getParameter("checkInTo"));
 
-        List<Booking> bookings = bookingDAO.findByCustomerId(customerId, keyword, status);
+        List<Booking> bookings = bookingDAO.findByCustomerId(customerId, keyword, status, checkInFrom, checkInTo);
+        Map<String, String> policyMap = bookingDAO.loadBookingPolicySummary();
 
         req.setAttribute("mode", "list");
         req.setAttribute("bookings", bookings);
+        req.setAttribute("policyMap", policyMap);
         req.setAttribute("keyword", keyword);
         req.setAttribute("selectedStatus", status);
+        req.setAttribute("checkInFrom", checkInFrom != null ? checkInFrom.toString() : "");
+        req.setAttribute("checkInTo", checkInTo != null ? checkInTo.toString() : "");
         req.setAttribute("activeMenu", "bookings");
         req.getRequestDispatcher("/WEB-INF/views/customer/bookings.jsp").forward(req, resp);
     }

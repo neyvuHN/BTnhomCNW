@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.RoomType;
+import utils.AuthUtils;
 import utils.ValidationUtils;
 
 import java.io.IOException;
@@ -18,6 +19,7 @@ public class AdminRoomTypesServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (AuthUtils.requireAdmin(req, resp) == null) return;
         try {
             loadListAndForward(req, resp);
         } catch (Exception e) {
@@ -28,6 +30,7 @@ public class AdminRoomTypesServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+        if (AuthUtils.requireAdmin(req, resp) == null) return;
         String action = ValidationUtils.trimToEmpty(req.getParameter("action"));
 
         try {

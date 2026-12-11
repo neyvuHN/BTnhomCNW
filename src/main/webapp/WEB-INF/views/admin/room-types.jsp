@@ -95,7 +95,8 @@
                                 </button>
                             </form>
                             <form action="<%= ctx %>/admin/room-types" method="post" style="display:inline;"
-                                  onsubmit="return confirm('Xóa loại phòng <%= ValidationUtils.esc(rt.getTypeCode()) %>? Chỉ xóa được khi chưa có phòng hoặc đơn đặt.');">
+                                  data-confirm="Xóa loại phòng <%= ValidationUtils.esc(rt.getTypeCode()) %>? Chỉ xóa được khi chưa có phòng hoặc đơn đặt."
+                                  onsubmit="return confirm(this.dataset.confirm);">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="roomTypeId" value="<%= rt.getRoomTypeId() %>">
                                 <button type="submit" class="btn btn-danger btn-sm">Xóa</button>

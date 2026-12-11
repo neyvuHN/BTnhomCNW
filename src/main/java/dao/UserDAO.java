@@ -277,6 +277,15 @@ public class UserDAO {
                 }
                 if (!hasCustomer) {
                     createLinkedCustomer(conn, user.getUserId(), user.getFullName(), user.getPhone(), user.getEmail());
+                } else {
+                    String syncSql = "UPDATE customers SET full_name = ?, email = ?, phone = COALESCE(NULLIF(?, ''), phone) WHERE user_id = ?";
+                    try (PreparedStatement ps = conn.prepareStatement(syncSql)) {
+                        ps.setString(1, user.getFullName());
+                        ps.setString(2, user.getEmail());
+                        ps.setString(3, user.getPhone());
+                        ps.setInt(4, user.getUserId());
+                        ps.executeUpdate();
+                    }
                 }
             }
 

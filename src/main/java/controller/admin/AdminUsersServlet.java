@@ -30,6 +30,7 @@ public class AdminUsersServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (AuthUtils.requireAdmin(req, resp) == null) return;
         try {
             loadListAndForward(req, resp);
         } catch (Exception e) {
@@ -40,7 +41,8 @@ public class AdminUsersServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        User currentAdmin = AuthUtils.getLoginUser(req);
+        User currentAdmin = AuthUtils.requireAdmin(req, resp);
+        if (currentAdmin == null) return;
         String action = ValidationUtils.trimToEmpty(req.getParameter("action"));
 
         try {
@@ -157,6 +159,10 @@ public class AdminUsersServlet extends HttpServlet {
             req.setAttribute("ERROR", "Số điện thoại không hợp lệ.");
             return;
         }
+        if (AppConstants.ROLE_CUSTOMER.equals(role) && phone.isEmpty()) {
+            req.setAttribute("ERROR", "Tài khoản Customer cần có số điện thoại để đồng bộ hồ sơ khách hàng.");
+            return;
+        }
         if (!VALID_ROLES.contains(role) || !VALID_STATUSES.contains(status)) {
             req.setAttribute("ERROR", "Vai trò hoặc trạng thái không hợp lệ.");
             return;
@@ -166,6 +172,10 @@ public class AdminUsersServlet extends HttpServlet {
                 req.setAttribute("ERROR", "Không thể tự hạ quyền hoặc tự khóa tài khoản Admin đang đăng nhập.");
                 return;
             }
+        }
+        if (!role.equalsIgnoreCase(target.getRole()) && userDAO.isReferenced(userId)) {
+            req.setAttribute("ERROR", "Tài khoản '" + target.getUsername() + "' đã phát sinh dữ liệu giao dịch. Không thể thay đổi vai trò để đảm bảo tính nhất quán dữ liệu.");
+            return;
         }
         if (userDAO.existsByEmail(email, userId)) {
             req.setAttribute("ERROR", "Email '" + email + "' đã được sử dụng bởi tài khoản khác.");

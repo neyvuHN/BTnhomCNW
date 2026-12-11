@@ -331,9 +331,10 @@ public class CalendarDAO {
                 Room chosenRoom = null;
                 boolean foundCleanSlot = false;
 
-                // Uu tien phong khong bao tri va khong bi trung ngay voi bat ky CheckedIn/Confirmed/Pending nao
+                // Uu tien phong dang khai thac binh thuong (khong Maintenance/Cleaning) va khong trung lich
                 for (Room cand : candidates) {
-                    if (AppConstants.ROOM_MAINTENANCE.equals(cand.getStatus())) {
+                    if (AppConstants.ROOM_MAINTENANCE.equals(cand.getStatus())
+                            || AppConstants.ROOM_CLEANING.equals(cand.getStatus())) {
                         continue;
                     }
                     List<CalendarEvent> existing = data.getEventsByRoom().get(cand.getRoomId());
@@ -344,13 +345,15 @@ public class CalendarDAO {
                     }
                 }
 
-                // Neu tat ca phong deu trung hoac bao tri -> gan vao phong it xung dot nhat va danh dau Conflict!
+                // Neu tat ca phong deu trung hoac bao tri/don dep -> gan vao phong it xung dot nhat va danh dau Conflict!
                 if (chosenRoom == null) {
                     int minOverlaps = Integer.MAX_VALUE;
                     for (Room cand : candidates) {
                         List<CalendarEvent> existing = data.getEventsByRoom().get(cand.getRoomId());
                         int cnt = countActiveOverlaps(existing, slot);
-                        int penalty = AppConstants.ROOM_MAINTENANCE.equals(cand.getStatus()) ? 100 : 0;
+                        int penalty = AppConstants.ROOM_MAINTENANCE.equals(cand.getStatus())
+                                ? 100
+                                : (AppConstants.ROOM_CLEANING.equals(cand.getStatus()) ? 50 : 0);
                         if (cnt + penalty < minOverlaps) {
                             minOverlaps = cnt + penalty;
                             chosenRoom = cand;
@@ -361,11 +364,15 @@ public class CalendarDAO {
                 if (chosenRoom != null) {
                     slot.setRoomId(chosenRoom.getRoomId());
                     slot.setRoomNumber(chosenRoom.getRoomNumber());
-                    if (!foundCleanSlot || AppConstants.ROOM_MAINTENANCE.equals(chosenRoom.getStatus())) {
+                    if (!foundCleanSlot
+                            || AppConstants.ROOM_MAINTENANCE.equals(chosenRoom.getStatus())
+                            || AppConstants.ROOM_CLEANING.equals(chosenRoom.getStatus())) {
                         slot.setConflict(true);
                         slot.setConflictReason(AppConstants.ROOM_MAINTENANCE.equals(chosenRoom.getStatus())
                                 ? "Phòng " + chosenRoom.getRoomNumber() + " đang bảo trì, thiếu phòng trống cho hạng " + slot.getRoomTypeName()
-                                : "Phòng " + chosenRoom.getRoomNumber() + " bị chồng lịch với đơn/lưu trú khác (" + slot.getBookingCode() + ")");
+                                : (AppConstants.ROOM_CLEANING.equals(chosenRoom.getStatus())
+                                    ? "Phòng " + chosenRoom.getRoomNumber() + " đang dọn dẹp, chưa sẵn sàng phục vụ cho hạng " + slot.getRoomTypeName()
+                                    : "Phòng " + chosenRoom.getRoomNumber() + " bị chồng lịch với đơn/lưu trú khác (" + slot.getBookingCode() + ")"));
                     }
                     data.getEventsByRoom().get(chosenRoom.getRoomId()).add(slot);
                 }
@@ -476,7 +483,7 @@ public class CalendarDAO {
                 + "LEFT JOIN invoices inv ON inv.stay_id = s.stay_id "
                 + "WHERE DATE(s.actual_check_in) < ? "
                 + "  AND ( "
-                + "       (s.status = 'CheckedIn' AND (s.expected_check_out > ? OR s.expected_check_out <= ?)) "
+                + "       (s.status = 'CheckedIn' AND (s.expected_check_out > ? OR (? <= ? AND s.expected_check_out <= ?))) "
                 + "    OR (s.status = 'CheckedOut' AND COALESCE(DATE(s.actual_check_out), s.expected_check_out) >= ?) "
                 + "  ) "
                 + "ORDER BY s.actual_check_in ASC";
@@ -484,8 +491,10 @@ public class CalendarDAO {
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setDate(1, Date.valueOf(rangeEndExclusive));
             ps.setDate(2, Date.valueOf(rangeStart));
-            ps.setDate(3, Date.valueOf(today));
-            ps.setDate(4, Date.valueOf(rangeStart));
+            ps.setDate(3, Date.valueOf(rangeStart));
+            ps.setDate(4, Date.valueOf(today));
+            ps.setDate(5, Date.valueOf(today));
+            ps.setDate(6, Date.valueOf(rangeStart));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     CalendarEvent ev = new CalendarEvent();
@@ -555,11 +564,16 @@ public class CalendarDAO {
         String sql = "SELECT b.booking_id, b.booking_code, b.customer_id, b.room_type_id, b.room_quantity, b.guest_count, "
                 + "       b.booking_source, b.check_in_date, b.check_out_date, b.special_requests, "
                 + "       b.estimated_total, b.required_deposit, b.paid_deposit, b.hold_expires_at, b.deposit_due_at, b.status, "
-                + "       c.full_name AS customer_name, c.phone AS customer_phone, rt.type_name AS room_type_name "
+                + "       c.full_name AS customer_name, c.phone AS customer_phone, rt.type_name AS room_type_name, "
+                + "       (SELECT COUNT(*) FROM stays s0 WHERE s0.booking_id = b.booking_id) AS total_stays_cnt "
                 + "FROM bookings b "
                 + "JOIN customers c ON b.customer_id = c.customer_id "
                 + "JOIN room_types rt ON b.room_type_id = rt.room_type_id "
-                + "WHERE (b.status = 'Confirmed' OR (b.status = 'Pending' AND (b.hold_expires_at IS NULL OR b.hold_expires_at > NOW()))) "
+                + "WHERE ( "
+                + "       (b.status = 'Confirmed' AND (b.paid_deposit >= b.required_deposit OR b.deposit_due_at IS NULL OR b.deposit_due_at > NOW())) "
+                + "    OR (b.status = 'Pending' AND (b.hold_expires_at IS NULL OR b.hold_expires_at > NOW())) "
+                + "    OR b.status = 'CheckedIn' "
+                + "  ) "
                 + "  AND b.check_in_date < ? AND b.check_out_date > ? "
                 + "ORDER BY CASE WHEN b.status = 'Confirmed' THEN 0 ELSE 1 END, b.check_in_date ASC, b.booking_id ASC";
 
@@ -570,7 +584,7 @@ public class CalendarDAO {
                 while (rs.next()) {
                     int bookingId = rs.getInt("booking_id");
                     int qty = Math.max(1, rs.getInt("room_quantity"));
-                    int checkedInAlready = stayCountByBooking.getOrDefault(bookingId, 0);
+                    int checkedInAlready = Math.max(stayCountByBooking.getOrDefault(bookingId, 0), rs.getInt("total_stays_cnt"));
                     int remainingSlots = Math.max(0, qty - checkedInAlready);
 
                     for (int slotIdx = 1; slotIdx <= remainingSlots; slotIdx++) {
@@ -619,7 +633,8 @@ public class CalendarDAO {
             String rtName = typeRooms.get(0).getRoomTypeName();
             int usableCap = 0;
             for (Room r : typeRooms) {
-                if (!AppConstants.ROOM_MAINTENANCE.equals(r.getStatus())) {
+                if (!AppConstants.ROOM_MAINTENANCE.equals(r.getStatus())
+                        && !AppConstants.ROOM_CLEANING.equals(r.getStatus())) {
                     usableCap++;
                 }
             }

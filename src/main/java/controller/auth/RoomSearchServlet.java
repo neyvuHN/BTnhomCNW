@@ -33,8 +33,14 @@ public class RoomSearchServlet extends HttpServlet {
         LocalDate checkOutDate = parseDateOrDefault(req.getParameter("checkOut"), checkInDate.plusDays(2));
 
         String dateError = null;
+        if (checkInDate.isBefore(today)) {
+            dateError = "Ngày nhận phòng không được ở trong quá khứ.";
+            checkInDate = today;
+        }
         if (!checkOutDate.isAfter(checkInDate)) {
-            dateError = "Ngày trả phòng phải sau ngày nhận phòng.";
+            if (dateError == null) {
+                dateError = "Ngày trả phòng phải sau ngày nhận phòng.";
+            }
             checkOutDate = checkInDate.plusDays(1);
         }
 

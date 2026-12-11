@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, model.Room, model.RoomType, utils.AppConstants, utils.ValidationUtils" %>
+<%@ page import="java.util.List, model.Room, model.RoomMaintenanceLog, model.RoomType, model.Stay, utils.AppConstants, utils.ValidationUtils" %>
 <jsp:include page="/WEB-INF/views/common/admin-header.jsp" />
 
 <%
@@ -10,6 +10,12 @@
     Integer selectedRoomTypeId = (Integer) request.getAttribute("selectedRoomTypeId");
     String selectedStatus = (String) request.getAttribute("selectedStatus");
     String selectedActive = (String) request.getAttribute("selectedActive");
+    Integer minCapacity = (Integer) request.getAttribute("minCapacity");
+    String checkIn = ValidationUtils.esc((String) request.getAttribute("checkIn"));
+    String checkOut = ValidationUtils.esc((String) request.getAttribute("checkOut"));
+    Room detailRoom = (Room) request.getAttribute("detailRoom");
+    List<Stay> detailStays = (List<Stay>) request.getAttribute("detailStays");
+    List<RoomMaintenanceLog> detailLogs = (List<RoomMaintenanceLog>) request.getAttribute("detailLogs");
     String error = (String) request.getAttribute("ERROR");
     String success = (String) request.getAttribute("SUCCESS");
 %>
@@ -29,7 +35,7 @@
 <div class="panel">
     <div class="toolbar">
         <form class="filter-form" action="<%= ctx %>/admin/rooms" method="get">
-            <input type="text" name="keyword" value="<%= keyword %>" placeholder="Tìm số phòng, mô tả..." style="min-width: 190px;">
+            <input type="text" name="keyword" value="<%= keyword %>" placeholder="Mã phòng, số phòng, mô tả..." style="min-width: 170px;">
             <select name="roomTypeId">
                 <option value="">Tất cả loại phòng</option>
                 <% if (roomTypes != null) {
@@ -39,6 +45,7 @@
                 <%  }
                    } %>
             </select>
+            <input type="number" name="minCapacity" value='<%= minCapacity != null ? minCapacity : "" %>' min="1" placeholder="Sức chứa &ge;" style="width: 110px;">
             <select name="status">
                 <option value="">Tất cả tình trạng</option>
                 <option value="Available" <%= "Available".equals(selectedStatus) ? "selected" : "" %>>Available (Trống)</option>
@@ -51,6 +58,8 @@
                 <option value="1" <%= "1".equals(selectedActive) ? "selected" : "" %>>Đang khai thác</option>
                 <option value="0" <%= "0".equals(selectedActive) ? "selected" : "" %>>Ngừng khai thác</option>
             </select>
+            <input type="date" name="checkIn" value="<%= checkIn %>" title="Khả dụng từ ngày">
+            <input type="date" name="checkOut" value="<%= checkOut %>" title="Khả dụng đến ngày">
             <button type="submit" class="btn btn-sm">Lọc</button>
             <a class="btn btn-outline btn-sm" href="<%= ctx %>/admin/rooms">Đặt lại</a>
         </form>
@@ -81,7 +90,7 @@
             %>
                 <tr>
                     <td>
-                        <strong><%= ValidationUtils.esc(r.getRoomNumber()) %></strong>
+                        <strong>#<%= r.getRoomId() %> · <%= ValidationUtils.esc(r.getRoomNumber()) %></strong>
                         <% if (r.getDescription() != null && !r.getDescription().isEmpty()) { %>
                             <div style="font-size: 12px; color: var(--text-muted);"><%= ValidationUtils.esc(r.getDescription()) %></div>
                         <% } %>
@@ -98,6 +107,7 @@
                     </td>
                     <td>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <a class="btn btn-outline btn-sm" href="<%= ctx %>/admin/rooms?detailId=<%= r.getRoomId() %>">Chi tiết</a>
                             <button type="button" class="btn btn-outline btn-sm"
                                     data-id="<%= r.getRoomId() %>"
                                     data-num="<%= ValidationUtils.esc(r.getRoomNumber()) %>"
@@ -120,7 +130,8 @@
                             </form>
                             <% if (!AppConstants.ROOM_OCCUPIED.equals(st)) { %>
                                 <form action="<%= ctx %>/admin/rooms" method="post" style="display:inline;"
-                                      onsubmit="return confirm('Xóa phòng <%= ValidationUtils.esc(r.getRoomNumber()) %>? Chỉ xóa được nếu chưa có dữ liệu lưu trú.');">
+                                      data-confirm="Xóa phòng <%= ValidationUtils.esc(r.getRoomNumber()) %>? Chỉ xóa được nếu chưa có dữ liệu lưu trú."
+                                      onsubmit="return confirm(this.dataset.confirm);">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="roomId" value="<%= r.getRoomId() %>">
                                     <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
@@ -307,5 +318,63 @@ function openEditRoomModal(btn) {
 }
 document.addEventListener('DOMContentLoaded', syncCreateRoomDefaults);
 </script>
+
+<% if (detailRoom != null) { %>
+<div id="adminRoomDetailModal" class="bt-modal-backdrop open">
+    <div class="bt-modal" style="max-width: 720px;">
+        <div class="bt-modal-header">
+            <h3>Chi tiết Phòng #<%= detailRoom.getRoomId() %> · P.<%= ValidationUtils.esc(detailRoom.getRoomNumber()) %></h3>
+            <a class="bt-modal-close" href="<%= ctx %>/admin/rooms" style="text-decoration:none;">&times;</a>
+        </div>
+        <div class="bt-modal-body panel" style="border:none; box-shadow:none; margin:0; padding:20px 24px; max-height:75vh; overflow-y:auto;">
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; font-size:13.5px;">
+                <div><strong>Loại:</strong> <%= ValidationUtils.esc(detailRoom.getRoomTypeCode()) %> — <%= ValidationUtils.esc(detailRoom.getRoomTypeName()) %></div>
+                <div><strong>Tầng:</strong> Tầng <%= detailRoom.getFloor() %> · <strong>Sức chứa:</strong> <%= detailRoom.getCapacity() %> khách</div>
+                <div><strong>Giá/đêm:</strong> <%= String.format("%,.0f", detailRoom.getPricePerNight()) %>₫ · <strong>Trạng thái:</strong> <%= ValidationUtils.esc(detailRoom.getStatus()) %></div>
+            </div>
+            <h4 style="margin:12px 0 8px;">Lịch sử lưu trú gần đây</h4>
+            <table class="bt-table">
+                <thead><tr><th>Mã phiếu</th><th>Khách hàng</th><th>Nhận</th><th>Trả dự kiến</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                <% if (detailStays != null && !detailStays.isEmpty()) {
+                    for (Stay stItem : detailStays) { %>
+                    <tr>
+                        <td><strong><%= ValidationUtils.esc(stItem.getStayCode()) %></strong></td>
+                        <td><%= ValidationUtils.esc(stItem.getCustomerName()) %></td>
+                        <td><%= stItem.getActualCheckIn() %></td>
+                        <td><%= stItem.getExpectedCheckOut() %></td>
+                        <td><span class="badge badge-info"><%= ValidationUtils.esc(stItem.getStatus()) %></span></td>
+                    </tr>
+                <%  }
+                   } else { %>
+                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Chưa có lượt lưu trú nào.</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+            <h4 style="margin:16px 0 8px;">Lịch sử vệ sinh &amp; bảo trì</h4>
+            <table class="bt-table">
+                <thead><tr><th>Loại</th><th>Mô tả</th><th>Trạng thái</th><th>Thời gian</th></tr></thead>
+                <tbody>
+                <% if (detailLogs != null && !detailLogs.isEmpty()) {
+                    for (RoomMaintenanceLog lg : detailLogs) { %>
+                    <tr>
+                        <td><%= ValidationUtils.esc(lg.getTaskType()) %></td>
+                        <td><%= lg.getIssueDescription() != null ? ValidationUtils.esc(lg.getIssueDescription()) : "—" %></td>
+                        <td><span class="badge badge-warning"><%= ValidationUtils.esc(lg.getStatus()) %></span></td>
+                        <td><%= lg.getCreatedAt() %></td>
+                    </tr>
+                <%  }
+                   } else { %>
+                    <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Chưa có lịch sử vệ sinh/bảo trì.</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+        </div>
+        <div class="bt-modal-footer">
+            <a class="btn btn-outline btn-sm" href="<%= ctx %>/admin/rooms">Đóng</a>
+        </div>
+    </div>
+</div>
+<% } %>
 
 <jsp:include page="/WEB-INF/views/common/admin-footer.jsp" />

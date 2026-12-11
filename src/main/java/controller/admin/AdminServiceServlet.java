@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Service;
+import utils.AuthUtils;
 
 /**
  * Controller CRUD & tim kiem danh muc dich vu phat sinh (/admin/services).
@@ -23,6 +24,7 @@ public class AdminServiceServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+        if (AuthUtils.requireAdmin(req, resp) == null) return;
         String keyword = req.getParameter("keyword");
         String statusParam = req.getParameter("status");
         Boolean activeOnly = null;
@@ -55,6 +57,7 @@ public class AdminServiceServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+        if (AuthUtils.requireAdmin(req, resp) == null) return;
         String action = req.getParameter("action");
 
         try {
@@ -63,6 +66,17 @@ public class AdminServiceServlet extends HttpServlet {
                 boolean active = Boolean.parseBoolean(req.getParameter("active"));
                 serviceDAO.toggleActive(serviceId, active);
                 resp.sendRedirect(req.getContextPath() + "/admin/services?msg=updated");
+                return;
+            }
+            if ("delete".equals(action)) {
+                int serviceId = Integer.parseInt(req.getParameter("serviceId"));
+                boolean deleted = serviceDAO.deleteIfUnused(serviceId);
+                if (!deleted) {
+                    req.setAttribute("error", "Dịch vụ này đã phát sinh sử dụng trong lưu trú. Vui lòng chọn 'Khóa' thay vì xóa.");
+                    doGet(req, resp);
+                    return;
+                }
+                resp.sendRedirect(req.getContextPath() + "/admin/services?msg=deleted");
                 return;
             }
 

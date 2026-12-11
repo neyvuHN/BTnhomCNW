@@ -1,5 +1,6 @@
 package utils;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -29,6 +30,47 @@ public class AuthUtils {
             return null;
         }
         return user;
+    }
+
+    public static User requireCustomer(HttpServletRequest request, HttpServletResponse response)
+            throws IOException, ServletException {
+        User user = requireLogin(request, response);
+        if (user == null) return null;
+        if (!isCustomer(user)) {
+            denyForbidden(request, response, "Chỉ tài khoản Khách hàng (Customer) mới được phép truy cập chức năng này.");
+            return null;
+        }
+        return user;
+    }
+
+    public static User requireStaffOrAdmin(HttpServletRequest request, HttpServletResponse response)
+            throws IOException, ServletException {
+        User user = requireLogin(request, response);
+        if (user == null) return null;
+        if (!isStaffOrAdmin(user)) {
+            denyForbidden(request, response, "Chỉ nhân viên Lễ tân hoặc Quản trị viên mới được phép truy cập chức năng này.");
+            return null;
+        }
+        return user;
+    }
+
+    public static User requireAdmin(HttpServletRequest request, HttpServletResponse response)
+            throws IOException, ServletException {
+        User user = requireLogin(request, response);
+        if (user == null) return null;
+        if (!isAdmin(user)) {
+            denyForbidden(request, response, "Chỉ Quản trị viên (Admin) mới được phép truy cập chức năng này.");
+            return null;
+        }
+        return user;
+    }
+
+    private static void denyForbidden(HttpServletRequest request, HttpServletResponse response, String message)
+            throws ServletException, IOException {
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        request.setAttribute("errorCode", 403);
+        request.setAttribute("errorMessage", message);
+        request.getRequestDispatcher("/WEB-INF/views/common/error.jsp").forward(request, response);
     }
 
     public static boolean isCustomer(User user) {

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, java.time.temporal.ChronoUnit, java.time.LocalDate, model.Booking, model.RoomType, utils.AppConstants, utils.ValidationUtils" %>
+<%@ page import="java.util.List, java.time.temporal.ChronoUnit, java.time.LocalDate, model.Booking, model.Customer, model.RoomType, utils.AppConstants, utils.ValidationUtils" %>
 <jsp:include page="/WEB-INF/views/common/customer-header.jsp" />
 
 <%
@@ -17,6 +17,7 @@
     Integer selectedRtId = (Integer) request.getAttribute("selectedRoomTypeId");
     List<RoomType> availableRoomTypes = (List<RoomType>) request.getAttribute("availableRoomTypes");
     List<RoomType> allRoomTypes = (List<RoomType>) request.getAttribute("allRoomTypes");
+    Customer currentCustomer = (Customer) request.getAttribute("currentCustomer");
     java.util.Map<String, String> policyMap = (java.util.Map<String, String>) request.getAttribute("policyMap");
     double depositRateVal = AppConstants.DEFAULT_DEPOSIT_RATE;
     int holdMinutesVal = AppConstants.DEFAULT_HOLD_MINUTES;
@@ -25,6 +26,10 @@
         try { holdMinutesVal = Integer.parseInt(policyMap.getOrDefault("pending_hold_minutes", "15")); } catch (Exception ignored) {}
     }
     int depositPctVal = (int) Math.round(depositRateVal * 100);
+    String defContactName = request.getParameter("contactName") != null ? request.getParameter("contactName") : (currentCustomer != null ? currentCustomer.getFullName() : "");
+    String defContactPhone = request.getParameter("contactPhone") != null ? request.getParameter("contactPhone") : (currentCustomer != null ? currentCustomer.getPhone() : "");
+    String defContactEmail = request.getParameter("contactEmail") != null ? request.getParameter("contactEmail") : (currentCustomer != null && currentCustomer.getEmail() != null ? currentCustomer.getEmail() : "");
+    String defContactIdNo = request.getParameter("contactIdNumber") != null ? request.getParameter("contactIdNumber") : (currentCustomer != null && currentCustomer.getIdNumber() != null ? currentCustomer.getIdNumber() : "");
     long nights = 1;
     try {
         nights = Math.max(1, ChronoUnit.DAYS.between(LocalDate.parse(checkIn), LocalDate.parse(checkOut)));
@@ -34,7 +39,7 @@
     <div>
         <div class="eyebrow">ĐẶT PHÒNG TRỰC TUYẾN</div>
         <h2>Xác nhận thông tin đặt phòng</h2>
-        <p class="page-subtitle">Đơn đặt phòng sẽ được tạm giữ chỗ trong <strong>15 phút</strong> với trạng thái Pending để lễ tân kiểm tra &amp; xác nhận.</p>
+        <p class="page-subtitle">Đơn đặt phòng sẽ được tạm giữ chỗ trong <strong><%= holdMinutesVal %> phút</strong> với trạng thái Pending để lễ tân kiểm tra &amp; xác nhận.</p>
     </div>
     <a class="btn btn-outline" href="<%= ctx %>/rooms?checkIn=<%= checkIn %>&checkOut=<%= checkOut %>&guests=<%= guests %>&roomQty=<%= roomQty %>">Chọn lại hạng phòng</a>
 </div>
@@ -99,15 +104,43 @@
                 </div>
             </div>
 
+            <div style="padding: 12px; background: var(--bg-warm-tint); border-radius: var(--radius-sm); margin-bottom: 14px;">
+                <div class="eyebrow" style="margin-bottom: 8px;">THÔNG TIN CÁ NHÂN &amp; NGƯỜI LƯU TRÚ</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-row" style="margin-bottom: 8px;">
+                        <label for="bkContactName">Họ tên người đặt *</label>
+                        <input id="bkContactName" type="text" name="contactName" value="<%= ValidationUtils.esc(defContactName) %>" required>
+                    </div>
+                    <div class="form-row" style="margin-bottom: 8px;">
+                        <label for="bkContactPhone">Số điện thoại liên hệ *</label>
+                        <input id="bkContactPhone" type="text" name="contactPhone" value="<%= ValidationUtils.esc(defContactPhone) %>" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-row" style="margin-bottom: 8px;">
+                        <label for="bkContactEmail">Email liên hệ</label>
+                        <input id="bkContactEmail" type="email" name="contactEmail" value="<%= ValidationUtils.esc(defContactEmail) %>">
+                    </div>
+                    <div class="form-row" style="margin-bottom: 8px;">
+                        <label for="bkContactId">Số CCCD / CMND / Hộ chiếu</label>
+                        <input id="bkContactId" type="text" name="contactIdNumber" value="<%= ValidationUtils.esc(defContactIdNo) %>" placeholder="079098001234">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-bottom: 0;">
+                    <label for="bkOccupants">Danh sách người lưu trú (họ tên các khách nhận phòng)</label>
+                    <input id="bkOccupants" type="text" name="occupantNames" value="<%= ValidationUtils.esc(request.getParameter("occupantNames")) %>" placeholder="VD: Nguyễn Văn An, Trần Thị B...">
+                </div>
+            </div>
+
             <div class="form-row">
                 <label for="bkRequests">Yêu cầu bổ sung (tùy chọn)</label>
-                <textarea id="bkRequests" name="specialRequests" rows="3" placeholder="VD: Phòng tầng cao, nhận phòng muộn, giường đôi..."><%= ValidationUtils.esc(request.getParameter("specialRequests")) %></textarea>
+                <textarea id="bkRequests" name="specialRequests" rows="2" placeholder="VD: Phòng tầng cao, nhận phòng muộn, giường đôi..."><%= ValidationUtils.esc(request.getParameter("specialRequests")) %></textarea>
             </div>
 
             <div id="bkDateErr" class="error" style="display:none;"></div>
 
             <div style="display: flex; gap: 10px;">
-                <button type="submit" class="btn">Gửi yêu cầu đặt phòng (Giữ chỗ 15 phút)</button>
+                <button type="submit" class="btn">Gửi yêu cầu đặt phòng (Giữ chỗ <%= holdMinutesVal %> phút)</button>
                 <a class="btn btn-outline" href="<%= ctx %>/customer/bookings">Hủy bỏ</a>
             </div>
         </form>
@@ -141,7 +174,7 @@
         </div>
         <div style="margin-top: 16px; padding: 12px; background: var(--bg-warm-tint); border-radius: var(--radius-sm); font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;">
             <strong>Quy định giữ chỗ:</strong>
-            Sau khi gửi yêu cầu, số phòng được tạm giữ trong <strong>15 phút</strong> ở trạng thái <strong>Pending</strong>.
+            Sau khi gửi yêu cầu, số phòng được tạm giữ trong <strong><%= holdMinutesVal %> phút</strong> ở trạng thái <strong>Pending</strong>.
             Khách sạn sẽ kiểm tra và xác nhận đơn; số phòng thực tế được phân công khi nhận phòng.
         </div>
     </div>
@@ -178,12 +211,14 @@ document.addEventListener('DOMContentLoaded', recalcBookingSummary);
     List<Booking> bookings = (List<Booking>) request.getAttribute("bookings");
     String keyword = ValidationUtils.esc((String) request.getAttribute("keyword"));
     String selectedStatus = (String) request.getAttribute("selectedStatus");
+    String checkInFrom = ValidationUtils.esc((String) request.getAttribute("checkInFrom"));
+    String checkInTo = ValidationUtils.esc((String) request.getAttribute("checkInTo"));
 %>
 <div class="page-header">
     <div>
         <div class="eyebrow">CỔNG KHÁCH HÀNG</div>
         <h2>Đơn đặt phòng của tôi</h2>
-        <p class="page-subtitle">Theo dõi trạng thái xác nhận, thời hạn giữ chỗ 15 phút, tiền cọc 20% và lịch sử đặt phòng.</p>
+        <p class="page-subtitle">Theo dõi trạng thái xác nhận, thời hạn giữ chỗ, tiền cọc theo chính sách và lịch sử đặt phòng.</p>
     </div>
     <a class="btn" href="<%= ctx %>/rooms">+ Đặt phòng mới</a>
 </div>
@@ -206,6 +241,8 @@ document.addEventListener('DOMContentLoaded', recalcBookingSummary);
                 <option value="Expired" <%= "Expired".equals(selectedStatus) ? "selected" : "" %>>Expired (Hết hạn giữ chỗ)</option>
                 <option value="NoShow" <%= "NoShow".equals(selectedStatus) ? "selected" : "" %>>NoShow (Không đến)</option>
             </select>
+            <input type="date" name="checkInFrom" value="<%= checkInFrom %>" title="Lưu trú từ ngày">
+            <input type="date" name="checkInTo" value="<%= checkInTo %>" title="Lưu trú đến ngày">
             <button type="submit" class="btn btn-sm">Lọc</button>
             <a class="btn btn-outline btn-sm" href="<%= ctx %>/customer/bookings">Đặt lại</a>
         </form>
@@ -219,7 +256,15 @@ document.addEventListener('DOMContentLoaded', recalcBookingSummary);
                     <th>Mã đơn</th>
                     <th>Loại phòng &amp; SL</th>
                     <th>Nhận – Trả phòng</th>
-                    <th>Tổng dự kiến / Cọc 20%</th>
+                    <%
+                        java.util.Map<String, String> listPolicyMap = (java.util.Map<String, String>) request.getAttribute("policyMap");
+                        double listDepRate = AppConstants.DEFAULT_DEPOSIT_RATE;
+                        if (listPolicyMap != null) {
+                            try { listDepRate = Double.parseDouble(listPolicyMap.getOrDefault("deposit_rate", "0.20")); } catch (Exception ignored) {}
+                        }
+                        int listDepPct = (int) Math.round(listDepRate * 100);
+                    %>
+                    <th>Tổng dự kiến / Cọc <%= listDepPct %>%</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
                 </tr>
@@ -260,12 +305,7 @@ document.addEventListener('DOMContentLoaded', recalcBookingSummary);
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                             <a class="btn btn-outline btn-sm" href="<%= ctx %>/customer/bookings?action=detail&id=<%= b.getBookingId() %>">Chi tiết</a>
                             <% if (canCancel) { %>
-                                <form action="<%= ctx %>/customer/bookings" method="post" style="display:inline;"
-                                      onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn <%= ValidationUtils.esc(b.getBookingCode()) %>?');">
-                                    <input type="hidden" name="action" value="cancel">
-                                    <input type="hidden" name="bookingId" value="<%= b.getBookingId() %>">
-                                    <button type="submit" class="btn btn-danger btn-sm">Hủy đơn</button>
-                                </form>
+                                <a class="btn btn-danger btn-sm" href="<%= ctx %>/customer/bookings?action=detail&id=<%= b.getBookingId() %>#cancelSection">Hủy đơn</a>
                             <% } %>
                         </div>
                     </td>

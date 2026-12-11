@@ -236,7 +236,7 @@
         <% } %>
 
         <% if (canCancel) { %>
-            <hr style="border:none; border-top:1px solid var(--border-subtle); margin: 16px 0;">
+            <hr id="cancelSection" style="border:none; border-top:1px solid var(--border-subtle); margin: 16px 0;">
             <% if (cancelQuote != null) { %>
                 <div style="padding: 10px 12px; background: var(--bg-warm-tint); border-radius: var(--radius-sm); font-size: 12.5px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.55;">
                     <strong>Chính sách hủy phòng hiện hành:</strong><br>

@@ -86,11 +86,20 @@
                     <td>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                             <button type="button" class="btn btn-outline btn-sm"
-                                    onclick='openEditUserModal(<%= u.getUserId() %>, "<%= ValidationUtils.esc(u.getUsername()) %>", "<%= ValidationUtils.esc(u.getFullName()) %>", "<%= ValidationUtils.esc(u.getEmail()) %>", "<%= ValidationUtils.esc(u.getPhone()) %>", "<%= ValidationUtils.esc(u.getRole()) %>", "<%= ValidationUtils.esc(u.getStatus()) %>")'>
+                                    data-id="<%= u.getUserId() %>"
+                                    data-username="<%= ValidationUtils.esc(u.getUsername()) %>"
+                                    data-fullname="<%= ValidationUtils.esc(u.getFullName()) %>"
+                                    data-email="<%= ValidationUtils.esc(u.getEmail()) %>"
+                                    data-phone="<%= ValidationUtils.esc(u.getPhone()) %>"
+                                    data-role="<%= ValidationUtils.esc(u.getRole()) %>"
+                                    data-status="<%= ValidationUtils.esc(u.getStatus()) %>"
+                                    onclick="openEditUserModal(this)">
                                 Sửa
                             </button>
                             <button type="button" class="btn btn-secondary btn-sm"
-                                    onclick='openResetPwModal(<%= u.getUserId() %>, "<%= ValidationUtils.esc(u.getUsername()) %>")'>
+                                    data-id="<%= u.getUserId() %>"
+                                    data-username="<%= ValidationUtils.esc(u.getUsername()) %>"
+                                    onclick="openResetPwModal(this)">
                                 Đặt lại MK
                             </button>
                             <% if (!isSelf) { %>
@@ -102,7 +111,8 @@
                                     </button>
                                 </form>
                                 <form action="<%= ctx %>/admin/users" method="post" style="display:inline;"
-                                      onsubmit="return confirm('Xóa tài khoản <%= ValidationUtils.esc(u.getUsername()) %>? Nếu đã có giao dịch, hệ thống sẽ từ chối xóa.');">
+                                      data-confirm="Xóa tài khoản <%= ValidationUtils.esc(u.getUsername()) %>? Nếu đã có giao dịch, hệ thống sẽ từ chối xóa."
+                                      onsubmit="return confirm(this.dataset.confirm);">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="userId" value="<%= u.getUserId() %>">
                                     <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
@@ -258,19 +268,21 @@
 </div>
 
 <script>
-function openEditUserModal(id, username, fullName, email, phone, role, status) {
-    document.getElementById('editUserId').value = id;
-    document.getElementById('editUsernameLabel').textContent = username;
-    document.getElementById('editFullName').value = fullName;
-    document.getElementById('editEmail').value = email;
-    document.getElementById('editPhone').value = phone || '';
-    document.getElementById('editRole').value = role;
-    document.getElementById('editStatus').value = status;
+function openEditUserModal(btn) {
+    var d = btn.dataset;
+    document.getElementById('editUserId').value = d.id || '';
+    document.getElementById('editUsernameLabel').textContent = d.username || '';
+    document.getElementById('editFullName').value = d.fullname || '';
+    document.getElementById('editEmail').value = d.email || '';
+    document.getElementById('editPhone').value = d.phone || '';
+    document.getElementById('editRole').value = d.role || 'Customer';
+    document.getElementById('editStatus').value = d.status || 'Active';
     openModal('editUserModal');
 }
-function openResetPwModal(id, username) {
-    document.getElementById('resetPwUserId').value = id;
-    document.getElementById('resetPwUsername').textContent = username;
+function openResetPwModal(btn) {
+    var d = btn.dataset;
+    document.getElementById('resetPwUserId').value = d.id || '';
+    document.getElementById('resetPwUsername').textContent = d.username || '';
     openModal('resetPwModal');
 }
 </script>

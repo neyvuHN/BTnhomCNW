@@ -1,18 +1,24 @@
 package controller.admin;
 
 import dao.RoomDAO;
+import dao.RoomMaintenanceLogDAO;
 import dao.RoomTypeDAO;
+import dao.StayDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Room;
+import model.RoomMaintenanceLog;
 import model.RoomType;
+import model.Stay;
 import utils.AppConstants;
+import utils.AuthUtils;
 import utils.ValidationUtils;
 
 import java.io.IOException;
+import java.sql.Date;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -22,6 +28,8 @@ import java.util.Set;
 public class AdminRoomsServlet extends HttpServlet {
     private final RoomDAO roomDAO = new RoomDAO();
     private final RoomTypeDAO roomTypeDAO = new RoomTypeDAO();
+    private final StayDAO stayDAO = new StayDAO();
+    private final RoomMaintenanceLogDAO maintLogDAO = new RoomMaintenanceLogDAO();
 
     private static final Set<String> MANUAL_ALLOWED_STATUSES = new HashSet<>(Arrays.asList(
             AppConstants.ROOM_AVAILABLE, AppConstants.ROOM_CLEANING, AppConstants.ROOM_MAINTENANCE
@@ -29,6 +37,7 @@ public class AdminRoomsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (AuthUtils.requireAdmin(req, resp) == null) return;
         try {
             loadListAndForward(req, resp);
         } catch (Exception e) {
@@ -39,6 +48,7 @@ public class AdminRoomsServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+        if (AuthUtils.requireAdmin(req, resp) == null) return;
         String action = ValidationUtils.trimToEmpty(req.getParameter("action"));
 
         try {
@@ -199,12 +209,36 @@ public class AdminRoomsServlet extends HttpServlet {
         Integer roomTypeId = ValidationUtils.parseIntOrNull(req.getParameter("roomTypeId"));
         String status = ValidationUtils.trimToEmpty(req.getParameter("status"));
         String activeParam = ValidationUtils.trimToEmpty(req.getParameter("active"));
+        Integer minCapacity = ValidationUtils.parseIntOrNull(req.getParameter("minCapacity"));
+        Date checkIn = ValidationUtils.parseDateOrNull(req.getParameter("checkIn"));
+        Date checkOut = ValidationUtils.parseDateOrNull(req.getParameter("checkOut"));
+        if ((checkIn != null) != (checkOut != null)) {
+            req.setAttribute("ERROR", "Vui lòng chọn cả ngày nhận và ngày trả để lọc theo thời gian khả dụng.");
+            checkIn = null;
+            checkOut = null;
+        } else if (checkIn != null && !checkOut.toLocalDate().isAfter(checkIn.toLocalDate())) {
+            req.setAttribute("ERROR", "Ngày trả phòng phải sau ngày nhận phòng.");
+            checkIn = null;
+            checkOut = null;
+        }
+        Integer detailId = ValidationUtils.parseIntOrNull(req.getParameter("detailId"));
         Boolean activeOnly = null;
         if ("1".equals(activeParam)) activeOnly = Boolean.TRUE;
         else if ("0".equals(activeParam)) activeOnly = Boolean.FALSE;
 
-        List<Room> rooms = roomDAO.search(keyword, roomTypeId, status, activeOnly);
+        List<Room> rooms = roomDAO.search(keyword, roomTypeId, status, activeOnly, minCapacity, checkIn, checkOut);
         List<RoomType> roomTypes = roomTypeDAO.search(null, null);
+
+        if (detailId != null) {
+            Room detailRoom = roomDAO.findById(detailId);
+            if (detailRoom != null) {
+                List<Stay> detailStays = stayDAO.findByRoomId(detailId);
+                List<RoomMaintenanceLog> detailLogs = maintLogDAO.findByRoomId(detailId);
+                req.setAttribute("detailRoom", detailRoom);
+                req.setAttribute("detailStays", detailStays);
+                req.setAttribute("detailLogs", detailLogs);
+            }
+        }
 
         req.setAttribute("rooms", rooms);
         req.setAttribute("roomTypes", roomTypes);
@@ -212,6 +246,9 @@ public class AdminRoomsServlet extends HttpServlet {
         req.setAttribute("selectedRoomTypeId", roomTypeId);
         req.setAttribute("selectedStatus", status);
         req.setAttribute("selectedActive", activeParam);
+        req.setAttribute("minCapacity", minCapacity);
+        req.setAttribute("checkIn", checkIn != null ? checkIn.toString() : "");
+        req.setAttribute("checkOut", checkOut != null ? checkOut.toString() : "");
         req.setAttribute("activeMenu", "admin-rooms");
         req.getRequestDispatcher("/WEB-INF/views/admin/rooms.jsp").forward(req, resp);
     }

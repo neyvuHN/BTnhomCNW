@@ -27,6 +27,7 @@ public class StaffHousekeepingServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+        if (AuthUtils.requireStaffOrAdmin(req, resp) == null) return;
         String taskType = req.getParameter("taskType");
         String status = req.getParameter("status");
 
@@ -53,9 +54,10 @@ public class StaffHousekeepingServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
+        User staff = AuthUtils.requireStaffOrAdmin(req, resp);
+        if (staff == null) return;
         String action = req.getParameter("action");
-        User staff = AuthUtils.getLoginUser(req);
-        Integer staffId = staff != null ? staff.getUserId() : null;
+        Integer staffId = staff.getUserId();
 
         try {
             if ("clean".equals(action)) {
@@ -75,6 +77,13 @@ public class StaffHousekeepingServlet extends HttpServlet {
                 }
                 logDAO.reportMaintenance(roomId, issue.trim(), staffId, notes);
                 resp.sendRedirect(req.getContextPath() + "/staff/housekeeping?msg=reported");
+                return;
+            }
+
+            if ("start".equals(action)) {
+                int logId = Integer.parseInt(req.getParameter("logId"));
+                logDAO.startTask(logId, staffId);
+                resp.sendRedirect(req.getContextPath() + "/staff/housekeeping?msg=started");
                 return;
             }
 

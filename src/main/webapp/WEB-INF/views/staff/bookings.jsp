@@ -29,8 +29,12 @@
     long nowMs = System.currentTimeMillis();
 
     int noshowWaitHours = 6;
+    int holdMinutes = AppConstants.DEFAULT_HOLD_MINUTES;
+    int depositPct = (int) Math.round(AppConstants.DEFAULT_DEPOSIT_RATE * 100);
     if (policyMap != null) {
         try { noshowWaitHours = Integer.parseInt(policyMap.getOrDefault("noshow_wait_hours", "6")); } catch (Exception ignored) {}
+        try { holdMinutes = Integer.parseInt(policyMap.getOrDefault("pending_hold_minutes", "15")); } catch (Exception ignored) {}
+        try { depositPct = (int) Math.round(Double.parseDouble(policyMap.getOrDefault("deposit_rate", "0.20")) * 100); } catch (Exception ignored) {}
     }
 
     String error = (String) request.getAttribute("ERROR");
@@ -41,7 +45,7 @@
     <div>
         <div class="eyebrow">VẬN HÀNH LỄ TÂN</div>
         <h2>Quản lý Đơn đặt phòng, Đặt cọc &amp; Hủy / NoShow</h2>
-        <p class="page-subtitle">Duyệt đơn trực tuyến (giữ chỗ 15p), xác nhận cọc 20%, hoàn tiền hủy theo mốc, xử lý NoShow và tạo đơn tại quầy.</p>
+        <p class="page-subtitle">Duyệt đơn trực tuyến (giữ chỗ <%= holdMinutes %>p), xác nhận cọc <%= depositPct %>%, hoàn tiền hủy theo mốc, xử lý NoShow và tạo đơn tại quầy.</p>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
         <button type="button" class="btn btn-outline" onclick="openModal('paymentHistoryModal')">
@@ -138,7 +142,7 @@
             <input type="text" name="keyword" value="<%= keyword %>" placeholder="Mã đơn, tên khách, SĐT..." style="min-width: 200px;">
             <select name="status">
                 <option value="">Tất cả trạng thái</option>
-                <option value="Pending" <%= "Pending".equals(selectedStatus) ? "selected" : "" %>>Pending (Chờ duyệt 15p)</option>
+                <option value="Pending" <%= "Pending".equals(selectedStatus) ? "selected" : "" %>>Pending (Chờ duyệt <%= holdMinutes %>p)</option>
                 <option value="Confirmed" <%= "Confirmed".equals(selectedStatus) ? "selected" : "" %>>Confirmed (Đã xác nhận)</option>
                 <option value="OVERDUE_DEPOSIT" <%= "OVERDUE_DEPOSIT".equals(selectedStatus) ? "selected" : "" %>>Quá hạn thanh toán cọc</option>
                 <option value="CheckedIn" <%= "CheckedIn".equals(selectedStatus) ? "selected" : "" %>>CheckedIn</option>
@@ -426,7 +430,7 @@
                 <div style="padding: 12px; background: var(--bg-warm-tint); border-radius: var(--radius-sm); margin-bottom: 12px;">
                     <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
                         <input type="checkbox" name="collectDepositNow" value="1" id="wiCollectDeposit" onchange="toggleWalkInDeposit()">
-                        Ghi nhận thu tiền cọc 20% ngay tại thời điểm tạo đơn
+                        Ghi nhận thu tiền cọc (<%= depositPct %>%) ngay tại thời điểm tạo đơn
                     </label>
                     <div id="wiDepositFields" style="display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
                         <div class="form-row" style="margin-bottom: 0;">
@@ -443,6 +447,13 @@
                             <input type="text" name="depositRefCode" placeholder="Số biên lai / mã CK...">
                         </div>
                     </div>
+                </div>
+
+                <div class="form-row" style="margin-bottom: 10px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
+                        <input type="checkbox" name="checkInNow" value="1">
+                        Nhận phòng ngay sau khi tạo đơn (chuyển sang phân phòng Check-in)
+                    </label>
                 </div>
 
                 <div class="form-row" style="margin-bottom: 0;">
@@ -561,7 +572,7 @@
                 </div>
                 <div class="form-row" style="margin-bottom:0;">
                     <label>Ghi chú</label>
-                    <input type="text" name="notes" placeholder="Thu tiền cọc 20% tại quầy">
+                    <input type="text" name="notes" placeholder="Thu tiền cọc tại quầy">
                 </div>
             </div>
             <div class="bt-modal-footer">

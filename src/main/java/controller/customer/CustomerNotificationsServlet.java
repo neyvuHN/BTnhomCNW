@@ -29,7 +29,7 @@ public class CustomerNotificationsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        User loginUser = AuthUtils.requireLogin(req, resp);
+        User loginUser = AuthUtils.requireCustomer(req, resp);
         if (loginUser == null) return;
 
         try {
@@ -68,7 +68,7 @@ public class CustomerNotificationsServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        User loginUser = AuthUtils.requireLogin(req, resp);
+        User loginUser = AuthUtils.requireCustomer(req, resp);
         if (loginUser == null) return;
 
         String action = ValidationUtils.trimToEmpty(req.getParameter("action"));

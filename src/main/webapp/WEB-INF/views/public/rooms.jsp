@@ -224,12 +224,32 @@
                         </div>
                     </div>
                     <% if (isCustomer) { %>
-                        <a class="btn btn-sm"
-                           href="<%= ctx %>/customer/bookings?action=new&roomTypeId=<%= rt.getRoomTypeId() %>&checkIn=<%= checkIn %>&checkOut=<%= checkOut %>&roomQty=<%= roomQty %>&guests=<%= guests %>">
-                            Đặt phòng
-                        </a>
+                        <div style="display:flex; gap:6px;">
+                            <a class="btn btn-outline btn-sm"
+                               href="<%= ctx %>/room-detail?id=<%= rt.getRoomTypeId() %>&checkIn=<%= checkIn %>&checkOut=<%= checkOut %>&roomQty=<%= roomQty %>&guests=<%= guests %>">
+                                Chi tiết
+                            </a>
+                            <a class="btn btn-sm"
+                               href="<%= ctx %>/customer/bookings?action=new&roomTypeId=<%= rt.getRoomTypeId() %>&checkIn=<%= checkIn %>&checkOut=<%= checkOut %>&roomQty=<%= roomQty %>&guests=<%= guests %>">
+                                Đặt phòng
+                            </a>
+                        </div>
+                    <% } else if (AuthUtils.isStaffOrAdmin(loginUser)) { %>
+                        <div style="display:flex; gap:6px;">
+                            <a class="btn btn-outline btn-sm"
+                               href="<%= ctx %>/room-detail?id=<%= rt.getRoomTypeId() %>&checkIn=<%= checkIn %>&checkOut=<%= checkOut %>&roomQty=<%= roomQty %>&guests=<%= guests %>">
+                                Chi tiết
+                            </a>
+                            <a class="btn btn-secondary btn-sm" href="<%= ctx %>/staff/bookings?action=walkin">Tạo đơn tại quầy</a>
+                        </div>
                     <% } else { %>
-                        <a class="btn btn-outline btn-sm" href="<%= ctx %>/login">Đăng nhập để đặt</a>
+                        <div style="display:flex; gap:6px;">
+                            <a class="btn btn-outline btn-sm"
+                               href="<%= ctx %>/room-detail?id=<%= rt.getRoomTypeId() %>&checkIn=<%= checkIn %>&checkOut=<%= checkOut %>&roomQty=<%= roomQty %>&guests=<%= guests %>">
+                                Chi tiết
+                            </a>
+                            <a class="btn btn-outline btn-sm" href="<%= ctx %>/login">Đăng nhập để đặt</a>
+                        </div>
                     <% } %>
                 </div>
             </div>

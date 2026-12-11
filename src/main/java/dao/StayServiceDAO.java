@@ -5,7 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import model.StayService;
 import utils.AppConstants;
@@ -15,6 +17,35 @@ import utils.DBUtils;
  * DAO quan ly dich vu phat sinh trong thoi gian luu tru (bang stay_services).
  */
 public class StayServiceDAO {
+
+    public Map<Integer, List<StayService>> findGroupedByStayId() throws Exception {
+        Map<Integer, List<StayService>> map = new HashMap<>();
+        String sql = "SELECT ss.*, sv.service_code, sv.service_name "
+                + "FROM stay_services ss "
+                + "JOIN services sv ON ss.service_id = sv.service_id "
+                + "ORDER BY ss.stay_id ASC, ss.used_at DESC, ss.stay_service_id DESC";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                StayService item = new StayService();
+                item.setStayServiceId(rs.getInt("stay_service_id"));
+                item.setStayId(rs.getInt("stay_id"));
+                item.setServiceId(rs.getInt("service_id"));
+                item.setQuantity(rs.getInt("quantity"));
+                item.setUnitPrice(rs.getDouble("unit_price"));
+                item.setTotalPrice(rs.getDouble("total_price"));
+                item.setUsedAt(rs.getTimestamp("used_at"));
+                int recBy = rs.getInt("recorded_by");
+                item.setRecordedBy(rs.wasNull() ? null : recBy);
+                item.setNotes(rs.getString("notes"));
+                item.setServiceCode(rs.getString("service_code"));
+                item.setServiceName(rs.getString("service_name"));
+                map.computeIfAbsent(item.getStayId(), k -> new ArrayList<>()).add(item);
+            }
+        }
+        return map;
+    }
 
     public List<StayService> findByStayId(int stayId) throws Exception {
         List<StayService> list = new ArrayList<>();

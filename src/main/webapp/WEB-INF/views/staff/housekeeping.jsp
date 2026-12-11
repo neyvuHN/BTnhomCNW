@@ -22,7 +22,8 @@
     <div style="padding:12px 16px; background:#e8f5e9; color:#2e7d32; border-radius:6px; margin-bottom:16px;">
         <%= "cleaned".equals(msg) ? "Đã hoàn tất vệ sinh, phòng đã chuyển sang Available."
             : ("reported".equals(msg) ? "Đã ghi nhận sự cố, phòng chuyển sang Maintenance."
-            : ("completed".equals(msg) ? "Đã hoàn tất bảo trì, phòng chuyển sang Available." : "")) %>
+            : ("started".equals(msg) ? "Đã tiếp nhận công việc và chuyển sang trạng thái InProgress."
+            : ("completed".equals(msg) ? "Đã hoàn tất bảo trì, phòng chuyển sang Available." : ""))) %>
     </div>
 <% } %>
 <% if (error != null && !error.isEmpty()) { %>
@@ -97,6 +98,7 @@
             <select name="status" class="form-control" style="width:180px;">
                 <option value="all" <%= "all".equals(status) ? "selected" : "" %>>Tất cả trạng thái</option>
                 <option value="Pending" <%= "Pending".equals(status) ? "selected" : "" %>>Pending</option>
+                <option value="InProgress" <%= "InProgress".equals(status) ? "selected" : "" %>>InProgress</option>
                 <option value="Completed" <%= "Completed".equals(status) ? "selected" : "" %>>Completed</option>
             </select>
             <button type="submit" class="btn btn-primary">Lọc</button>
@@ -127,7 +129,14 @@
                                 <%= log.getStatus() %>
                             </span>
                         </td>
-                        <td style="padding:10px; text-align:right;">
+                        <td style="padding:10px; text-align:right; white-space:nowrap;">
+                            <% if ("Pending".equals(log.getStatus())) { %>
+                                <form method="post" action="<%= ctx %>/staff/housekeeping" style="display:inline;">
+                                    <input type="hidden" name="action" value="start"/>
+                                    <input type="hidden" name="logId" value="<%= log.getLogId() %>"/>
+                                    <button type="submit" class="btn btn-sm btn-secondary">Nhận việc</button>
+                                </form>
+                            <% } %>
                             <% if (!"Completed".equals(log.getStatus())) { %>
                                 <form method="post" action="<%= ctx %>/staff/housekeeping" style="display:inline;">
                                     <input type="hidden" name="action" value="complete"/>

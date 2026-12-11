@@ -11,6 +11,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Customer;
 import model.LoyaltyTransaction;
+import model.User;
+import utils.AppConstants;
 import utils.AuthUtils;
 
 /**
@@ -24,6 +26,10 @@ public class CustomerLoyaltyServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        User loginUser = AuthUtils.requireCustomer(req, resp);
+        if (loginUser == null) {
+            return;
+        }
         Integer customerId = AuthUtils.getSessionCustomerId(req);
         if (customerId == null) {
             resp.sendRedirect(req.getContextPath() + "/login");
@@ -33,12 +39,21 @@ public class CustomerLoyaltyServlet extends HttpServlet {
         try {
             Customer customer = loyaltyDAO.findCustomerLoyalty(customerId);
             List<LoyaltyTransaction> transactions = loyaltyDAO.findTransactionsByCustomerId(customerId);
+            LoyaltyDAO.LoyaltyPolicy loyaltyPolicy = loyaltyDAO.loadPolicy();
+            double tierDiscountRate = customer != null
+                    ? (AppConstants.TIER_PLATINUM.equalsIgnoreCase(customer.getLoyaltyTier()) ? loyaltyPolicy.platinumDiscountRate
+                    : (AppConstants.TIER_GOLD.equalsIgnoreCase(customer.getLoyaltyTier()) ? loyaltyPolicy.goldDiscountRate
+                    : (AppConstants.TIER_SILVER.equalsIgnoreCase(customer.getLoyaltyTier()) ? loyaltyPolicy.silverDiscountRate : 0.0)))
+                    : 0.0;
             req.setAttribute("customer", customer);
             req.setAttribute("transactions", transactions);
+            req.setAttribute("loyaltyPolicy", loyaltyPolicy);
+            req.setAttribute("tierDiscountRate", tierDiscountRate);
         } catch (Exception e) {
             req.setAttribute("error", "Không thể tải thông tin thành viên: " + e.getMessage());
         }
 
+        req.setAttribute("activeMenu", "loyalty");
         req.getRequestDispatcher("/WEB-INF/views/customer/loyalty.jsp").forward(req, resp);
     }
 }

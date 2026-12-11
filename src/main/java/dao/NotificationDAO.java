@@ -41,9 +41,17 @@ public class NotificationDAO {
             return 0;
         }
         String safeType = VALID_TYPES.contains(type) ? type : AppConstants.NOTIF_SYSTEM;
+        if (!isTypeEnabled(conn, safeType)) {
+            return 0;
+        }
         String safeTitle = title.trim();
         if (safeTitle.length() > 150) {
             safeTitle = safeTitle.substring(0, 150);
+        }
+        String finalContent = content.trim();
+        String signature = getPolicyValue(conn, "notif_footer_signature");
+        if (signature != null && !signature.isEmpty() && !finalContent.contains(signature)) {
+            finalContent = finalContent + " — " + signature;
         }
 
         String sql = "INSERT INTO notifications (user_id, notification_type, title, content, related_booking_id, is_read) "
@@ -52,7 +60,7 @@ public class NotificationDAO {
             ps.setInt(1, userId);
             ps.setString(2, safeType);
             ps.setString(3, safeTitle);
-            ps.setString(4, content.trim());
+            ps.setString(4, finalContent);
             if (relatedBookingId != null) {
                 ps.setInt(5, relatedBookingId);
             } else {
@@ -200,6 +208,32 @@ public class NotificationDAO {
                 }
             }
         }
+    }
+
+    private boolean isTypeEnabled(Connection conn, String safeType) {
+        String key = null;
+        if (AppConstants.NOTIF_BOOKING.equals(safeType)) key = "notif_enable_booking";
+        else if (AppConstants.NOTIF_DEPOSIT.equals(safeType)) key = "notif_enable_deposit";
+        else if (AppConstants.NOTIF_CHECKIN.equals(safeType)) key = "notif_enable_checkin";
+        else if (AppConstants.NOTIF_CANCELLATION.equals(safeType)) key = "notif_enable_cancellation";
+        else if (AppConstants.NOTIF_LOYALTY.equals(safeType)) key = "notif_enable_loyalty";
+        if (key == null) return true;
+        String val = getPolicyValue(conn, key);
+        return val == null || !"0".equals(val.trim());
+    }
+
+    private String getPolicyValue(Connection conn, String key) {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT policy_value FROM system_policies WHERE policy_key = ?")) {
+            ps.setString(1, key);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    String v = rs.getString("policy_value");
+                    return v != null ? v.trim() : null;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     private Integer findUserIdByCustomerId(Connection conn, int customerId) throws Exception {

@@ -94,7 +94,7 @@
                         <option value="">Tất cả hạng</option>
                         <% if (roomTypes != null) {
                             for (RoomType rt : roomTypes) { %>
-                                <option value="<%= rt.getRoomTypeId() %>"><%= rt.getTypeName() %></option>
+                                <option value="<%= rt.getRoomTypeId() %>"><%= ValidationUtils.esc(rt.getTypeName()) %></option>
                         <%  }
                            } %>
                     </select>
@@ -128,8 +128,8 @@
             <% for (RoomType rt : roomTypes) { %>
                 <div class="card">
                     <div>
-                        <div class="card-meta"><%= rt.getTypeCode() %> · Sức chứa tiêu chuẩn <%= rt.getStandardCapacity() %> khách</div>
-                        <h3><%= rt.getTypeName() %></h3>
+                        <div class="card-meta"><%= ValidationUtils.esc(rt.getTypeCode()) %> · Sức chứa tiêu chuẩn <%= rt.getStandardCapacity() %> khách</div>
+                        <h3><%= ValidationUtils.esc(rt.getTypeName()) %></h3>
                         <div style="font-size: 12.5px; margin-bottom: 6px;">
                             <% if (rt.getReviewCount() > 0) { %>
                                 <span style="color: #C98A1A; font-weight: 700;">&#9733; <%= String.format(Locale.US, "%.1f", rt.getAverageRating()) %></span>
@@ -138,9 +138,9 @@
                                 <span style="color: var(--text-muted);">Chưa có đánh giá</span>
                             <% } %>
                         </div>
-                        <p><%= rt.getDescription() != null ? rt.getDescription() : "" %></p>
+                        <p><%= rt.getDescription() != null ? ValidationUtils.esc(rt.getDescription()) : "" %></p>
                         <% if (rt.getAmenities() != null && !rt.getAmenities().isEmpty()) { %>
-                            <p style="font-size: 12px; color: var(--text-muted);">Tiện nghi: <%= rt.getAmenities() %></p>
+                            <p style="font-size: 12px; color: var(--text-muted);">Tiện nghi: <%= ValidationUtils.esc(rt.getAmenities()) %></p>
                         <% } %>
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
@@ -149,9 +149,12 @@
                             <span class="price-unit">/ đêm</span>
                         </div>
                         <% if (isCustomer) { %>
-                            <a class="btn btn-sm" href="<%= ctx %>/rooms?roomTypeId=<%= rt.getRoomTypeId() %>">Đặt phòng</a>
+                            <div style="display:flex; gap:6px;">
+                                <a class="btn btn-outline btn-sm" href="<%= ctx %>/room-detail?id=<%= rt.getRoomTypeId() %>">Chi tiết</a>
+                                <a class="btn btn-sm" href="<%= ctx %>/rooms?roomTypeId=<%= rt.getRoomTypeId() %>">Đặt phòng</a>
+                            </div>
                         <% } else { %>
-                            <a class="btn btn-outline btn-sm" href="<%= ctx %>/rooms?roomTypeId=<%= rt.getRoomTypeId() %>">Xem chi tiết</a>
+                            <a class="btn btn-outline btn-sm" href="<%= ctx %>/room-detail?id=<%= rt.getRoomTypeId() %>">Xem chi tiết</a>
                         <% } %>
                     </div>
                 </div>

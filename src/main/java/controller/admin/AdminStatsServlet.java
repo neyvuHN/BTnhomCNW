@@ -10,6 +10,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import utils.AuthUtils;
 
 /**
  * Controller bao cao thong ke (/admin/stats).
@@ -22,6 +23,7 @@ public class AdminStatsServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+        if (AuthUtils.requireAdmin(req, resp) == null) return;
         try {
             int totalRooms = statsDAO.countScalar("SELECT COUNT(*) FROM rooms");
             int totalCustomers = statsDAO.countScalar("SELECT COUNT(*) FROM customers");

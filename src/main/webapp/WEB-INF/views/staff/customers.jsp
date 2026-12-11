@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, model.Customer, utils.ValidationUtils" %>
+<%@ page import="java.util.List, model.Booking, model.Customer, model.LoyaltyTransaction, utils.ValidationUtils" %>
 <jsp:include page="/WEB-INF/views/common/admin-header.jsp" />
 
 <%
@@ -7,6 +7,10 @@
     List<Customer> customers = (List<Customer>) request.getAttribute("customers");
     String keyword = ValidationUtils.esc((String) request.getAttribute("keyword"));
     String selectedTier = (String) request.getAttribute("selectedTier");
+    Integer minPoints = (Integer) request.getAttribute("minPoints");
+    Customer detailCustomer = (Customer) request.getAttribute("detailCustomer");
+    List<LoyaltyTransaction> detailLoyaltyTxs = (List<LoyaltyTransaction>) request.getAttribute("detailLoyaltyTxs");
+    List<Booking> detailBookings = (List<Booking>) request.getAttribute("detailBookings");
     String error = (String) request.getAttribute("ERROR");
     String success = (String) request.getAttribute("SUCCESS");
 %>
@@ -34,6 +38,7 @@
                 <option value="Gold" <%= "Gold".equals(selectedTier) ? "selected" : "" %>>Gold</option>
                 <option value="Platinum" <%= "Platinum".equals(selectedTier) ? "selected" : "" %>>Platinum</option>
             </select>
+            <input type="number" name="minPoints" value='<%= minPoints != null ? minPoints : "" %>' min="0" placeholder="Điểm tích lũy &ge;" style="width: 145px;">
             <button type="submit" class="btn btn-sm">Tìm kiếm</button>
             <a class="btn btn-outline btn-sm" href="<%= ctx %>/staff/customers">Đặt lại</a>
         </form>
@@ -86,8 +91,17 @@
                     </td>
                     <td>
                         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <a class="btn btn-outline btn-sm" href="<%= ctx %>/staff/customers?detailId=<%= c.getCustomerId() %>">Chi tiết</a>
                             <button type="button" class="btn btn-outline btn-sm"
-                                    onclick='openEditCustomerModal(<%= c.getCustomerId() %>, "<%= ValidationUtils.esc(c.getFullName()) %>", "<%= ValidationUtils.esc(c.getPhone()) %>", "<%= ValidationUtils.esc(c.getEmail()) %>", "<%= dobStr %>", "<%= ValidationUtils.esc(c.getGender()) %>", "<%= ValidationUtils.esc(c.getIdNumber()) %>", "<%= ValidationUtils.esc(c.getAddress()) %>")'>
+                                    data-id="<%= c.getCustomerId() %>"
+                                    data-name="<%= ValidationUtils.esc(c.getFullName()) %>"
+                                    data-phone="<%= ValidationUtils.esc(c.getPhone()) %>"
+                                    data-email="<%= ValidationUtils.esc(c.getEmail()) %>"
+                                    data-dob="<%= dobStr %>"
+                                    data-gender="<%= ValidationUtils.esc(c.getGender()) %>"
+                                    data-idnum="<%= ValidationUtils.esc(c.getIdNumber()) %>"
+                                    data-addr="<%= ValidationUtils.esc(c.getAddress()) %>"
+                                    onclick="openEditCustomerModal(this)">
                                 Sửa
                             </button>
                             <a class="btn btn-secondary btn-sm" href="<%= ctx %>/staff/bookings?action=walkin&customerId=<%= c.getCustomerId() %>">
@@ -219,18 +233,82 @@
 </div>
 
 <script>
-function openEditCustomerModal(id, name, phone, email, dob, gender, idNum, addr) {
-    document.getElementById('editCustId').value = id;
-    document.getElementById('editCustIdLabel').textContent = id;
-    document.getElementById('editCustName').value = name;
-    document.getElementById('editCustPhone').value = phone;
-    document.getElementById('editCustEmail').value = email || '';
-    document.getElementById('editCustDob').value = dob || '';
-    document.getElementById('editCustGender').value = gender || '';
-    document.getElementById('editCustIdNum').value = idNum || '';
-    document.getElementById('editCustAddr').value = addr || '';
+function openEditCustomerModal(btn) {
+    var d = btn.dataset;
+    document.getElementById('editCustId').value = d.id || '';
+    document.getElementById('editCustIdLabel').textContent = d.id || '';
+    document.getElementById('editCustName').value = d.name || '';
+    document.getElementById('editCustPhone').value = d.phone || '';
+    document.getElementById('editCustEmail').value = d.email || '';
+    document.getElementById('editCustDob').value = d.dob || '';
+    document.getElementById('editCustGender').value = d.gender || '';
+    document.getElementById('editCustIdNum').value = d.idnum || '';
+    document.getElementById('editCustAddr').value = d.addr || '';
     openModal('editCustomerModal');
 }
 </script>
+
+<% if (detailCustomer != null) { %>
+<div id="customerDetailModal" class="bt-modal-backdrop open">
+    <div class="bt-modal" style="max-width: 760px;">
+        <div class="bt-modal-header">
+            <h3>Chi tiết Khách hàng #<%= detailCustomer.getCustomerId() %> · <%= ValidationUtils.esc(detailCustomer.getFullName()) %></h3>
+            <a class="bt-modal-close" href="<%= ctx %>/staff/customers" style="text-decoration:none;">&times;</a>
+        </div>
+        <div class="bt-modal-body panel" style="border:none; box-shadow:none; margin:0; padding:20px 24px; max-height:75vh; overflow-y:auto;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13.5px; margin-bottom:14px;">
+                <div><strong>SĐT:</strong> <%= ValidationUtils.esc(detailCustomer.getPhone()) %></div>
+                <div><strong>Email:</strong> <%= detailCustomer.getEmail() != null ? ValidationUtils.esc(detailCustomer.getEmail()) : "—" %></div>
+                <div><strong>CCCD/CMND:</strong> <%= detailCustomer.getIdNumber() != null ? ValidationUtils.esc(detailCustomer.getIdNumber()) : "—" %></div>
+                <div><strong>Ngày sinh / Giới tính:</strong> <%= detailCustomer.getDob() != null ? detailCustomer.getDob() : "—" %> · <%= detailCustomer.getGender() != null ? ValidationUtils.esc(detailCustomer.getGender()) : "—" %></div>
+                <div><strong>Địa chỉ:</strong> <%= detailCustomer.getAddress() != null ? ValidationUtils.esc(detailCustomer.getAddress()) : "—" %></div>
+                <div><strong>Hồ sơ:</strong> <%= detailCustomer.getUserId() != null ? ("Tài khoản #" + detailCustomer.getUserId()) : "Khách tại quầy (Walk-in)" %></div>
+                <div><strong>Hạng hiện tại:</strong> <span class="badge badge-info"><%= ValidationUtils.esc(detailCustomer.getLoyaltyTier()) %></span> · <strong>Hạng năm tới:</strong> <span class="badge badge-success"><%= ValidationUtils.esc(detailCustomer.getNextYearTier()) %></span></div>
+                <div><strong>Điểm hiện có:</strong> <strong><%= detailCustomer.getLoyaltyPoints() %> điểm</strong> · <strong>Chi tiêu năm <%= detailCustomer.getSpendingYear() %>:</strong> <%= String.format("%,.0f", detailCustomer.getAnnualSpending()) %>₫</div>
+            </div>
+            <h4 style="margin:12px 0 8px;">Lịch sử tích điểm &amp; đổi điểm</h4>
+            <table class="bt-table">
+                <thead><tr><th>Loại</th><th>Điểm</th><th>Mô tả</th><th>Thời gian</th></tr></thead>
+                <tbody>
+                <% if (detailLoyaltyTxs != null && !detailLoyaltyTxs.isEmpty()) {
+                    for (LoyaltyTransaction lt : detailLoyaltyTxs) { %>
+                    <tr>
+                        <td><strong><%= ValidationUtils.esc(lt.getTransactionType()) %></strong></td>
+                        <td><%= lt.getPointsChange() >= 0 ? ("+" + lt.getPointsChange()) : lt.getPointsChange() %></td>
+                        <td><%= lt.getDescription() != null ? ValidationUtils.esc(lt.getDescription()) : "—" %></td>
+                        <td><%= lt.getCreatedAt() %></td>
+                    </tr>
+                <%  }
+                   } else { %>
+                    <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Chưa có giao dịch điểm thưởng.</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+            <h4 style="margin:16px 0 8px;">Đơn đặt phòng gần đây</h4>
+            <table class="bt-table">
+                <thead><tr><th>Mã đơn</th><th>Loại phòng</th><th>Nhận – Trả</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                <% if (detailBookings != null && !detailBookings.isEmpty()) {
+                    for (Booking bk : detailBookings) { %>
+                    <tr>
+                        <td><strong><%= ValidationUtils.esc(bk.getBookingCode()) %></strong></td>
+                        <td><%= ValidationUtils.esc(bk.getRoomTypeName()) %> (&times;<%= bk.getRoomQuantity() %>)</td>
+                        <td><%= bk.getCheckInDate() %> &rarr; <%= bk.getCheckOutDate() %></td>
+                        <td><%= String.format("%,.0f", bk.getEstimatedTotal()) %>₫</td>
+                        <td><span class="badge badge-info"><%= ValidationUtils.esc(bk.getStatus()) %></span></td>
+                    </tr>
+                <%  }
+                   } else { %>
+                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Chưa có đơn đặt phòng nào.</td></tr>
+                <% } %>
+                </tbody>
+            </table>
+        </div>
+        <div class="bt-modal-footer">
+            <a class="btn btn-outline btn-sm" href="<%= ctx %>/staff/customers">Đóng</a>
+        </div>
+    </div>
+</div>
+<% } %>
 
 <jsp:include page="/WEB-INF/views/common/admin-footer.jsp" />

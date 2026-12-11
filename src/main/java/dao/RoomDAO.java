@@ -5,6 +5,7 @@ import utils.AppConstants;
 import utils.DBUtils;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
@@ -49,6 +50,11 @@ public class RoomDAO {
     }
 
     public List<Room> search(String keyword, Integer roomTypeId, String status, Boolean activeOnly) throws Exception {
+        return search(keyword, roomTypeId, status, activeOnly, null, null, null);
+    }
+
+    public List<Room> search(String keyword, Integer roomTypeId, String status, Boolean activeOnly,
+                             Integer minCapacity, Date availCheckIn, Date availCheckOut) throws Exception {
         List<Room> list = new ArrayList<>();
         StringBuilder sb = new StringBuilder(
                 "SELECT r.room_id, r.room_number, r.room_type_id, r.floor, r.capacity, " +
@@ -62,7 +68,8 @@ public class RoomDAO {
         List<Object> params = new ArrayList<>();
         if (keyword != null && !keyword.trim().isEmpty()) {
             String kw = "%" + keyword.trim() + "%";
-            sb.append(" AND (r.room_number LIKE ? OR r.description LIKE ? OR rt.type_name LIKE ? OR rt.type_code LIKE ?) ");
+            sb.append(" AND (CAST(r.room_id AS CHAR) LIKE ? OR r.room_number LIKE ? OR r.description LIKE ? OR rt.type_name LIKE ? OR rt.type_code LIKE ?) ");
+            params.add(kw);
             params.add(kw);
             params.add(kw);
             params.add(kw);
@@ -79,6 +86,33 @@ public class RoomDAO {
         if (activeOnly != null) {
             sb.append(" AND r.is_active = ? ");
             params.add(activeOnly ? 1 : 0);
+        }
+        if (minCapacity != null && minCapacity > 0) {
+            sb.append(" AND r.capacity >= ? ");
+            params.add(minCapacity);
+        }
+        if (availCheckIn != null && availCheckOut != null && availCheckOut.toLocalDate().isAfter(availCheckIn.toLocalDate())) {
+            sb.append(" AND r.is_active = 1 AND r.status IN ('Available', 'Occupied') ");
+            sb.append(" AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.room_id = r.room_id AND s.status = 'CheckedIn' "
+                    + "AND DATE(s.actual_check_in) < ? AND GREATEST(s.expected_check_out, DATE_ADD(CURDATE(), INTERVAL 1 DAY)) > ?) ");
+            params.add(availCheckOut);
+            params.add(availCheckIn);
+            sb.append(" AND ( "
+                    + "   (SELECT COUNT(*) FROM rooms r2 WHERE r2.room_type_id = r.room_type_id AND r2.is_active = 1 AND r2.status IN ('Available', 'Occupied')) "
+                    + " - COALESCE((SELECT SUM(GREATEST(0, b.room_quantity - (SELECT COUNT(*) FROM stays s0 WHERE s0.booking_id = b.booking_id))) "
+                    + "             FROM bookings b WHERE b.room_type_id = r.room_type_id "
+                    + "               AND ((b.status = 'Confirmed' AND (b.paid_deposit >= b.required_deposit OR b.deposit_due_at IS NULL OR b.deposit_due_at > NOW())) "
+                    + "                    OR (b.status = 'Pending' AND (b.hold_expires_at IS NULL OR b.hold_expires_at > NOW())) "
+                    + "                    OR b.status = 'CheckedIn') "
+                    + "               AND b.check_in_date < ? AND b.check_out_date > ?), 0) "
+                    + " - (SELECT COUNT(*) FROM stays s3 JOIN rooms r3 ON s3.room_id = r3.room_id "
+                    + "    WHERE r3.room_type_id = r.room_type_id AND s3.status = 'CheckedIn' "
+                    + "      AND DATE(s3.actual_check_in) < ? AND GREATEST(s3.expected_check_out, DATE_ADD(CURDATE(), INTERVAL 1 DAY)) > ?) "
+                    + ") >= 1 ");
+            params.add(availCheckOut);
+            params.add(availCheckIn);
+            params.add(availCheckOut);
+            params.add(availCheckIn);
         }
         sb.append(" ORDER BY r.floor ASC, r.room_number ASC");
 

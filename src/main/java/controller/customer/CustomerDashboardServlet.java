@@ -23,10 +23,10 @@ public class CustomerDashboardServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        User loginUser = AuthUtils.getLoginUser(req);
-        if (loginUser != null) {
-            try {
-                bookingDAO.expirePendingHolds();
+        User loginUser = AuthUtils.requireCustomer(req, resp);
+        if (loginUser == null) return;
+        try {
+            bookingDAO.expirePendingHolds();
                 Integer customerId = AuthUtils.getSessionCustomerId(req);
                 if (customerId == null) {
                     Customer c = customerDAO.findByUserId(loginUser.getUserId());
@@ -38,10 +38,9 @@ public class CustomerDashboardServlet extends HttpServlet {
                 if (customerId != null) {
                     notificationDAO.ensureCheckInReminders(customerId, loginUser.getUserId());
                 }
-                int unreadNotifications = notificationDAO.countUnreadByUserId(loginUser.getUserId());
-                req.setAttribute("unreadNotifications", unreadNotifications);
-            } catch (Exception ignored) {
-            }
+            int unreadNotifications = notificationDAO.countUnreadByUserId(loginUser.getUserId());
+            req.setAttribute("unreadNotifications", unreadNotifications);
+        } catch (Exception ignored) {
         }
         req.setAttribute("activeMenu", "dashboard");
         req.getRequestDispatcher("/WEB-INF/views/customer/dashboard.jsp").forward(req, resp);

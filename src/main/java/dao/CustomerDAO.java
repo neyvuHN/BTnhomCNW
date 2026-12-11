@@ -52,6 +52,10 @@ public class CustomerDAO {
     }
 
     public List<Customer> search(String keyword, String loyaltyTier) throws Exception {
+        return search(keyword, loyaltyTier, null);
+    }
+
+    public List<Customer> search(String keyword, String loyaltyTier, Integer minPoints) throws Exception {
         List<Customer> list = new ArrayList<>();
         StringBuilder sb = new StringBuilder(
                 "SELECT customer_id, user_id, full_name, dob, gender, phone, email, address, id_number, " +
@@ -72,6 +76,10 @@ public class CustomerDAO {
         if (loyaltyTier != null && !loyaltyTier.trim().isEmpty()) {
             sb.append(" AND loyalty_tier = ? ");
             params.add(loyaltyTier.trim());
+        }
+        if (minPoints != null && minPoints > 0) {
+            sb.append(" AND loyalty_points >= ? ");
+            params.add(minPoints);
         }
         sb.append(" ORDER BY created_at DESC, customer_id DESC");
 
@@ -139,23 +147,67 @@ public class CustomerDAO {
     }
 
     public boolean update(Customer c) throws Exception {
-        String sql = "UPDATE customers SET full_name = ?, dob = ?, gender = ?, phone = ?, email = ?, " +
-                     "address = ?, id_number = ? WHERE customer_id = ?";
-        try (Connection conn = DBUtils.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, c.getFullName());
-            if (c.getDob() != null) {
-                ps.setDate(2, c.getDob());
-            } else {
-                ps.setNull(2, java.sql.Types.DATE);
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            conn.setAutoCommit(false);
+
+            String sql = "UPDATE customers SET full_name = ?, dob = ?, gender = ?, phone = ?, email = ?, " +
+                         "address = ?, id_number = ? WHERE customer_id = ?";
+            int updated;
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, c.getFullName());
+                if (c.getDob() != null) {
+                    ps.setDate(2, c.getDob());
+                } else {
+                    ps.setNull(2, java.sql.Types.DATE);
+                }
+                ps.setString(3, c.getGender());
+                ps.setString(4, c.getPhone());
+                ps.setString(5, c.getEmail());
+                ps.setString(6, c.getAddress());
+                ps.setString(7, c.getIdNumber());
+                ps.setInt(8, c.getCustomerId());
+                updated = ps.executeUpdate();
             }
-            ps.setString(3, c.getGender());
-            ps.setString(4, c.getPhone());
-            ps.setString(5, c.getEmail());
-            ps.setString(6, c.getAddress());
-            ps.setString(7, c.getIdNumber());
-            ps.setInt(8, c.getCustomerId());
-            return ps.executeUpdate() > 0;
+
+            // Dong bo nguoc sang bang users neu khach hang co tai khoan lien ket
+            Integer linkedUserId = null;
+            try (PreparedStatement ps = conn.prepareStatement("SELECT user_id FROM customers WHERE customer_id = ?")) {
+                ps.setInt(1, c.getCustomerId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        int uid = rs.getInt("user_id");
+                        if (!rs.wasNull()) {
+                            linkedUserId = uid;
+                        }
+                    }
+                }
+            }
+            if (linkedUserId != null) {
+                String updUserSql = "UPDATE users SET full_name = ?, phone = ?, email = COALESCE(?, email) WHERE user_id = ?";
+                try (PreparedStatement ps = conn.prepareStatement(updUserSql)) {
+                    ps.setString(1, c.getFullName());
+                    ps.setString(2, c.getPhone());
+                    ps.setString(3, c.getEmail());
+                    ps.setInt(4, linkedUserId);
+                    ps.executeUpdate();
+                }
+            }
+
+            conn.commit();
+            return updated > 0;
+        } catch (Exception e) {
+            DBUtils.rollbackQuietly(conn);
+            throw e;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (Exception ignored) {
+                }
+            }
         }
     }
 

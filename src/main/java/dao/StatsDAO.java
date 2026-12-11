@@ -27,12 +27,18 @@ public class StatsDAO {
     }
 
     public double sumRevenue() throws Exception {
-        String sql = "SELECT COALESCE(SUM(paid_amount), 0) FROM invoices WHERE payment_status IN ('PartiallyPaid', 'Paid')";
+        String sql = "SELECT COALESCE(SUM("
+                + "CASE "
+                + "  WHEN transaction_type IN ('Deposit', 'Payment') THEN amount "
+                + "  WHEN transaction_type = 'Refund' THEN -amount "
+                + "  ELSE 0 "
+                + "END), 0) "
+                + "FROM payments WHERE status = 'Completed'";
         try (Connection conn = DBUtils.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             if (rs.next()) {
-                return rs.getDouble(1);
+                return Math.max(0.0, rs.getDouble(1));
             }
         }
         return 0.0;

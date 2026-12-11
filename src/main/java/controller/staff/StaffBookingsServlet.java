@@ -34,6 +34,7 @@ public class StaffBookingsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (AuthUtils.requireStaffOrAdmin(req, resp) == null) return;
         try {
             bookingDAO.expirePendingHolds();
             loadAndForward(req, resp);
@@ -45,7 +46,7 @@ public class StaffBookingsServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        User staffUser = AuthUtils.requireLogin(req, resp);
+        User staffUser = AuthUtils.requireStaffOrAdmin(req, resp);
         if (staffUser == null) return;
 
         String action = ValidationUtils.trimToEmpty(req.getParameter("action"));
@@ -64,7 +65,9 @@ public class StaffBookingsServlet extends HttpServlet {
                     handleCancel(req, staffUser);
                     break;
                 case "createWalkIn":
-                    handleCreateWalkIn(req, staffUser);
+                    if (handleCreateWalkIn(req, resp, staffUser)) {
+                        return;
+                    }
                     break;
                 case "recordDeposit":
                     handleRecordDeposit(req, staffUser);
@@ -276,7 +279,7 @@ public class StaffBookingsServlet extends HttpServlet {
         }
     }
 
-    private void handleCreateWalkIn(HttpServletRequest req, User staffUser) throws Exception {
+    private boolean handleCreateWalkIn(HttpServletRequest req, HttpServletResponse resp, User staffUser) throws Exception {
         String customerMode = ValidationUtils.trimToEmpty(req.getParameter("customerMode"));
         Integer customerId = ValidationUtils.parseIntOrNull(req.getParameter("customerId"));
         Integer roomTypeId = ValidationUtils.parseIntOrNull(req.getParameter("roomTypeId"));
@@ -286,20 +289,21 @@ public class StaffBookingsServlet extends HttpServlet {
         Date checkOut = ValidationUtils.parseDateOrNull(req.getParameter("checkOut"));
         String specialRequests = ValidationUtils.trimToNull(req.getParameter("specialRequests"));
         boolean collectDepositNow = "1".equals(req.getParameter("collectDepositNow"));
+        boolean checkInNow = "1".equals(req.getParameter("checkInNow"));
         String depositMethod = ValidationUtils.trimToEmpty(req.getParameter("depositMethod"));
         String depositRefCode = ValidationUtils.trimToNull(req.getParameter("depositRefCode"));
 
         if (checkIn == null || checkOut == null || !checkOut.toLocalDate().isAfter(checkIn.toLocalDate())) {
             req.setAttribute("ERROR", "Ngày trả phòng phải sau ngày nhận phòng.");
-            return;
+            return false;
         }
         if (checkIn.toLocalDate().isBefore(LocalDate.now())) {
             req.setAttribute("ERROR", "Ngày nhận phòng không được trước ngày hôm nay.");
-            return;
+            return false;
         }
         if (roomTypeId == null || roomQty == null || roomQty < 1 || guests == null || guests < 1) {
             req.setAttribute("ERROR", "Thông tin loại phòng, số phòng và số khách không hợp lệ.");
-            return;
+            return false;
         }
 
         if ("new".equals(customerMode)) {
@@ -310,24 +314,24 @@ public class StaffBookingsServlet extends HttpServlet {
 
             if (fullName.length() < 2) {
                 req.setAttribute("ERROR", "Vui lòng nhập họ tên khách hàng mới.");
-                return;
+                return false;
             }
             if (!ValidationUtils.isValidPhone(phone)) {
                 req.setAttribute("ERROR", "Số điện thoại khách hàng mới không hợp lệ.");
-                return;
+                return false;
             }
             if (email != null && !ValidationUtils.isValidEmail(email)) {
                 req.setAttribute("ERROR", "Email khách hàng mới không hợp lệ.");
-                return;
+                return false;
             }
             if (idNumber != null) {
                 if (!ValidationUtils.isValidIdNumber(idNumber)) {
                     req.setAttribute("ERROR", "Số CCCD/CMND không hợp lệ (8–20 ký tự chữ/số).");
-                    return;
+                    return false;
                 }
                 if (customerDAO.existsByIdNumber(idNumber, null)) {
                     req.setAttribute("ERROR", "Số CCCD/CMND đã tồn tại. Vui lòng chọn khách hàng có sẵn trong danh sách.");
-                    return;
+                    return false;
                 }
             }
 
@@ -340,7 +344,7 @@ public class StaffBookingsServlet extends HttpServlet {
         } else {
             if (customerId == null || customerDAO.findById(customerId) == null) {
                 req.setAttribute("ERROR", "Vui lòng chọn khách hàng hợp lệ.");
-                return;
+                return false;
             }
         }
 
@@ -348,11 +352,16 @@ public class StaffBookingsServlet extends HttpServlet {
             Booking created = bookingDAO.createWalkInBooking(
                     customerId, roomTypeId, roomQty, guests, checkIn, checkOut,
                     specialRequests, staffUser.getUserId(), collectDepositNow, depositMethod, depositRefCode);
+            if (checkInNow) {
+                resp.sendRedirect(req.getContextPath() + "/staff/stays?bookingId=" + created.getBookingId());
+                return true;
+            }
             req.setAttribute("SUCCESS", "Đã tạo đơn đặt phòng tại quầy " + created.getBookingCode() + " (Confirmed)"
-                    + (collectDepositNow ? " và đã thu tiền cọc 20%." : "."));
+                    + (collectDepositNow ? " và đã ghi nhận tiền cọc." : "."));
         } catch (IllegalArgumentException | IllegalStateException ex) {
             req.setAttribute("ERROR", ex.getMessage());
         }
+        return false;
     }
 
     private void loadAndForward(HttpServletRequest req, HttpServletResponse resp) throws Exception {

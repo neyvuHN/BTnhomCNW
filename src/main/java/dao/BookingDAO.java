@@ -148,6 +148,7 @@ public class BookingDAO {
             updated = ps.executeUpdate();
         }
 
+        int holdMins = getIntPolicy(conn, "pending_hold_minutes", AppConstants.DEFAULT_HOLD_MINUTES);
         if (updated > 0) {
             for (int i = 0; i < expiredTargets.size(); i++) {
                 int bookingId = expiredTargets.get(i)[0];
@@ -158,9 +159,57 @@ public class BookingDAO {
                         customerId,
                         AppConstants.NOTIF_BOOKING,
                         "Đơn đặt phòng hết hiệu lực: " + code,
-                        "Đơn đặt phòng " + code + " đã quá thời hạn tạm giữ chỗ 15 phút mà chưa được xác nhận nên đã tự động chuyển sang trạng thái Expired và giải phóng phòng.",
+                        "Đơn đặt phòng " + code + " đã quá thời hạn tạm giữ chỗ " + holdMins
+                                + " phút mà chưa được xác nhận nên đã tự động chuyển sang trạng thái Expired và giải phóng phòng.",
                         bookingId
                 );
+            }
+        }
+
+        // Tu dong het hieu luc cac don Confirmed qua han thanh toan coc (khi khong co giao dich coc Pending cho duyet)
+        List<int[]> overdueTargets = new ArrayList<>();
+        List<String> overdueCodes = new ArrayList<>();
+        String findOverdueSql = "SELECT b.booking_id, b.customer_id, b.booking_code FROM bookings b "
+                + "WHERE b.status = ? AND b.paid_deposit < b.required_deposit "
+                + "  AND b.deposit_due_at IS NOT NULL AND b.deposit_due_at <= NOW() "
+                + "  AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.booking_id = b.booking_id "
+                + "                  AND p.transaction_type = ? AND p.status = ?)";
+        try (PreparedStatement ps = conn.prepareStatement(findOverdueSql)) {
+            ps.setString(1, AppConstants.BOOKING_CONFIRMED);
+            ps.setString(2, AppConstants.TX_DEPOSIT);
+            ps.setString(3, AppConstants.TX_STATUS_PENDING);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    overdueTargets.add(new int[]{rs.getInt("booking_id"), rs.getInt("customer_id")});
+                    overdueCodes.add(rs.getString("booking_code"));
+                }
+            }
+        }
+
+        if (!overdueTargets.isEmpty()) {
+            String updOverdueSql = "UPDATE bookings SET status = ?, cancel_reason = ?, cancelled_at = NOW() "
+                    + "WHERE booking_id = ? AND status = ?";
+            try (PreparedStatement ps = conn.prepareStatement(updOverdueSql)) {
+                for (int i = 0; i < overdueTargets.size(); i++) {
+                    int bookingId = overdueTargets.get(i)[0];
+                    int customerId = overdueTargets.get(i)[1];
+                    String code = overdueCodes.get(i);
+                    ps.setString(1, AppConstants.BOOKING_EXPIRED);
+                    ps.setString(2, "Quá hạn thanh toán tiền cọc theo quy định");
+                    ps.setInt(3, bookingId);
+                    ps.setString(4, AppConstants.BOOKING_CONFIRMED);
+                    if (ps.executeUpdate() > 0) {
+                        updated++;
+                        notificationDAO.createForCustomer(
+                                conn,
+                                customerId,
+                                AppConstants.NOTIF_BOOKING,
+                                "Đơn đặt phòng hết hiệu lực do quá hạn cọc: " + code,
+                                "Đơn đặt phòng " + code + " đã quá thời hạn thanh toán tiền cọc nên hệ thống tự động chuyển sang Expired và giải phóng phòng.",
+                                bookingId
+                        );
+                    }
+                }
             }
         }
         return updated;
@@ -246,6 +295,10 @@ public class BookingDAO {
     }
 
     public List<Booking> findByCustomerId(int customerId, String keyword, String status) throws Exception {
+        return findByCustomerId(customerId, keyword, status, null, null);
+    }
+
+    public List<Booking> findByCustomerId(int customerId, String keyword, String status, Date checkInFrom, Date checkInTo) throws Exception {
         List<Booking> list = new ArrayList<>();
         StringBuilder sb = new StringBuilder(baseSelectSql() + " WHERE b.customer_id = ? ");
         List<Object> params = new ArrayList<>();
@@ -260,6 +313,14 @@ public class BookingDAO {
         if (status != null && !status.trim().isEmpty()) {
             sb.append(" AND b.status = ? ");
             params.add(status.trim());
+        }
+        if (checkInFrom != null) {
+            sb.append(" AND b.check_out_date >= ? ");
+            params.add(checkInFrom);
+        }
+        if (checkInTo != null) {
+            sb.append(" AND b.check_in_date <= ? ");
+            params.add(checkInTo);
         }
         sb.append(" ORDER BY b.created_at DESC");
 
@@ -303,7 +364,7 @@ public class BookingDAO {
             params.add(source.trim());
         }
         if (checkInFrom != null) {
-            sb.append(" AND b.check_in_date >= ? ");
+            sb.append(" AND b.check_out_date >= ? ");
             params.add(checkInFrom);
         }
         if (checkInTo != null) {
@@ -550,6 +611,7 @@ public class BookingDAO {
                 throw new IllegalStateException("Chỉ có thể xác nhận đơn đang ở trạng thái Pending.");
             }
 
+            int holdMinutes = getIntPolicy(conn, "pending_hold_minutes", AppConstants.DEFAULT_HOLD_MINUTES);
             Timestamp now = new Timestamp(System.currentTimeMillis());
             if (booking.getHoldExpiresAt() != null && !booking.getHoldExpiresAt().after(now)) {
                 updateStatus(conn, bookingId, AppConstants.BOOKING_EXPIRED);
@@ -558,11 +620,11 @@ public class BookingDAO {
                         booking.getCustomerId(),
                         AppConstants.NOTIF_BOOKING,
                         "Đơn đặt phòng hết hiệu lực: " + booking.getBookingCode(),
-                        "Đơn " + booking.getBookingCode() + " đã quá thời hạn giữ chỗ 15 phút và tự động chuyển sang Expired.",
+                        "Đơn " + booking.getBookingCode() + " đã quá thời hạn giữ chỗ " + holdMinutes + " phút và tự động chuyển sang Expired.",
                         bookingId
                 );
                 conn.commit();
-                throw new IllegalStateException("Đơn đặt phòng đã quá thời hạn giữ chỗ 15 phút và đã chuyển sang Expired.");
+                throw new IllegalStateException("Đơn đặt phòng đã quá thời hạn giữ chỗ " + holdMinutes + " phút và đã chuyển sang Expired.");
             }
 
             try (PreparedStatement psLockRt = conn.prepareStatement("SELECT room_type_id FROM room_types WHERE room_type_id = ? FOR UPDATE")) {
@@ -601,6 +663,7 @@ public class BookingDAO {
                     bookingId
             );
 
+            int depositPct = (int) Math.round(getDoublePolicy(conn, "deposit_rate", AppConstants.DEFAULT_DEPOSIT_RATE) * 100);
             if (booking.getPaidDeposit() < booking.getRequiredDeposit()) {
                 notificationDAO.createForCustomer(
                         conn,
@@ -608,7 +671,7 @@ public class BookingDAO {
                         AppConstants.NOTIF_DEPOSIT,
                         "Yêu cầu đặt cọc đơn " + booking.getBookingCode(),
                         "Vui lòng hoàn tất thanh toán tiền cọc " + formatVnd(booking.getRequiredDeposit() - booking.getPaidDeposit())
-                                + " (20% tổng tiền phòng dự kiến) trước " + depositDueAt.toString().substring(0, 16)
+                                + " (" + depositPct + "% tổng tiền phòng dự kiến) trước " + depositDueAt.toString().substring(0, 16)
                                 + " để đảm bảo giữ chỗ.",
                         bookingId
                 );
@@ -905,8 +968,8 @@ public class BookingDAO {
             }
 
             if (pay.getBookingId() != null) {
-                Booking b = findById(pay.getBookingId());
-                String code = b != null ? b.getBookingCode() : ("#" + pay.getBookingId());
+                String bCode = findBookingCode(conn, pay.getBookingId());
+                String code = bCode != null ? bCode : ("#" + pay.getBookingId());
                 notificationDAO.createForCustomer(
                         conn,
                         pay.getCustomerId(),
@@ -960,8 +1023,8 @@ public class BookingDAO {
             }
 
             if (pay.getBookingId() != null) {
-                Booking b = findById(pay.getBookingId());
-                String code = b != null ? b.getBookingCode() : ("#" + pay.getBookingId());
+                String bCode = findBookingCode(conn, pay.getBookingId());
+                String code = bCode != null ? bCode : ("#" + pay.getBookingId());
                 notificationDAO.createForCustomer(
                         conn,
                         pay.getCustomerId(),
@@ -1095,8 +1158,11 @@ public class BookingDAO {
             if (!AppConstants.BOOKING_CONFIRMED.equals(booking.getStatus())) {
                 throw new IllegalStateException("Chỉ có thể xử lý NoShow cho đơn đang ở trạng thái Confirmed.");
             }
-            if (LocalDate.now().isBefore(booking.getCheckInDate().toLocalDate())) {
-                throw new IllegalStateException("Không thể đánh dấu NoShow trước ngày nhận phòng dự kiến (" + booking.getCheckInDate() + ").");
+            int waitHours = getIntPolicy(conn, "noshow_wait_hours", 6);
+            LocalDateTime earliestNoShow = booking.getCheckInDate().toLocalDate().atStartOfDay().plusHours(waitHours);
+            if (LocalDateTime.now().isBefore(earliestNoShow)) {
+                throw new IllegalStateException("Chỉ được xử lý NoShow sau thời hạn chờ " + waitHours
+                        + " giờ kể từ ngày nhận phòng dự kiến (" + booking.getCheckInDate() + ").");
             }
             if (adminExceptionRefund || exceptionRefundAmount > 0) {
                 if (!isAdmin) {
@@ -1400,15 +1466,21 @@ public class BookingDAO {
     private int countAvailableForType(Connection conn, int roomTypeId, Date checkIn, Date checkOut, Integer excludeBookingId) throws Exception {
         String sql = "SELECT "
                 + "  (SELECT COUNT(*) FROM rooms r WHERE r.room_type_id = ? AND r.is_active = 1 AND r.status IN ('Available', 'Occupied')) AS usable_rooms, "
-                + "  COALESCE((SELECT SUM(b.room_quantity) FROM bookings b "
+                + "  COALESCE((SELECT SUM(GREATEST(0, b.room_quantity - (SELECT COUNT(*) FROM stays s0 WHERE s0.booking_id = b.booking_id))) "
+                + "            FROM bookings b "
                 + "            WHERE b.room_type_id = ? "
-                + "              AND (b.status = 'Confirmed' OR (b.status = 'Pending' AND (b.hold_expires_at IS NULL OR b.hold_expires_at > NOW()))) "
+                + "              AND ( "
+                + "                   (b.status = 'Confirmed' AND (b.paid_deposit >= b.required_deposit OR b.deposit_due_at IS NULL OR b.deposit_due_at > NOW())) "
+                + "                OR (b.status = 'Pending' AND (b.hold_expires_at IS NULL OR b.hold_expires_at > NOW())) "
+                + "                OR b.status = 'CheckedIn' "
+                + "              ) "
                 + "              AND b.check_in_date < ? AND b.check_out_date > ? "
                 + (excludeBookingId != null ? " AND b.booking_id <> ? " : "")
                 + "  ), 0) AS booked_qty, "
                 + "  (SELECT COUNT(*) FROM stays s JOIN rooms r2 ON s.room_id = r2.room_id "
                 + "   WHERE r2.room_type_id = ? AND s.status = 'CheckedIn' "
-                + "     AND DATE(s.actual_check_in) < ? AND s.expected_check_out > ?) AS stayed_qty";
+                + "     AND DATE(s.actual_check_in) < ? "
+                + "     AND GREATEST(s.expected_check_out, DATE_ADD(CURDATE(), INTERVAL 1 DAY)) > ?) AS stayed_qty";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             int idx = 1;
@@ -1433,6 +1505,18 @@ public class BookingDAO {
             }
         }
         return 0;
+    }
+
+    private String findBookingCode(Connection conn, int bookingId) throws Exception {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT booking_code FROM bookings WHERE booking_id = ?")) {
+            ps.setInt(1, bookingId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("booking_code");
+                }
+            }
+        }
+        return null;
     }
 
     private int getIntPolicy(Connection conn, String key, int fallback) {

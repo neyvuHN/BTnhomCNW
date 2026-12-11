@@ -37,13 +37,23 @@ public class AuthFilter implements Filter {
         String uri = req.getRequestURI();
         String path = uri.substring(contextPath.length());
 
-        // Cho phep tai nguyen tinh va cac duong dan cong khai cho Guest
-        if (isPublicPath(path)) {
+        if (path.startsWith("/assets/")) {
             chain.doFilter(request, response);
             return;
         }
 
         User user = AuthUtils.getLoginUser(req);
+        if (user != null && AppConstants.USER_LOCKED.equalsIgnoreCase(user.getStatus())) {
+            req.getSession().invalidate();
+            resp.sendRedirect(contextPath + "/login?locked=1");
+            return;
+        }
+
+        // Cho phep cac duong dan cong khai cho Guest
+        if (isPublicPath(path)) {
+            chain.doFilter(request, response);
+            return;
+        }
 
         // Cac duong dan can dang nhap (/customer/*, /staff/*, /admin/*, /profile, ...)
         if (path.startsWith("/customer/") || path.equals("/customer")) {
@@ -78,12 +88,6 @@ public class AuthFilter implements Filter {
                 resp.sendRedirect(contextPath + "/login");
                 return;
             }
-        }
-
-        if (user != null && AppConstants.USER_LOCKED.equalsIgnoreCase(user.getStatus())) {
-            req.getSession().invalidate();
-            resp.sendRedirect(contextPath + "/login?locked=1");
-            return;
         }
 
         chain.doFilter(request, response);

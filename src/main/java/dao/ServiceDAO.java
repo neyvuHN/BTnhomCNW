@@ -126,4 +126,27 @@ public class ServiceDAO {
             return ps.executeUpdate() > 0;
         }
     }
+
+    public boolean isUsed(int serviceId) throws Exception {
+        String sql = "SELECT COUNT(*) FROM stay_services WHERE service_id = ?";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, serviceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    public boolean deleteIfUnused(int serviceId) throws Exception {
+        if (isUsed(serviceId)) {
+            return false;
+        }
+        String sql = "DELETE FROM services WHERE service_id = ?";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, serviceId);
+            return ps.executeUpdate() > 0;
+        }
+    }
 }

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, java.text.NumberFormat, java.util.Locale, model.Service" %>
+<%@ page import="java.util.List, java.text.NumberFormat, java.util.Locale, model.Service, utils.ValidationUtils" %>
 <%
     request.setAttribute("pageTitle", "Quản lý Dịch vụ phát sinh");
     List<Service> services = (List<Service>) request.getAttribute("services");
@@ -22,12 +22,14 @@
 
 <% if (msg != null && !msg.isEmpty()) { %>
     <div class="alert alert-success" style="padding:12px 16px; background:#e8f5e9; color:#2e7d32; border-radius:6px; margin-bottom:16px;">
-        <%= "created".equals(msg) ? "Đã thêm dịch vụ mới thành công." : ("updated".equals(msg) ? "Đã cập nhật thông tin dịch vụ." : "") %>
+        <%= "created".equals(msg) ? "Đã thêm dịch vụ mới thành công."
+            : ("updated".equals(msg) ? "Đã cập nhật thông tin dịch vụ."
+            : ("deleted".equals(msg) ? "Đã xóa dịch vụ chưa phát sinh dữ liệu." : "")) %>
     </div>
 <% } %>
 <% if (error != null && !error.isEmpty()) { %>
     <div class="alert alert-danger" style="padding:12px 16px; background:#ffebee; color:#c62828; border-radius:6px; margin-bottom:16px;">
-        <%= error %>
+        <%= ValidationUtils.esc(error) %>
     </div>
 <% } %>
 
@@ -43,12 +45,12 @@
             <div class="form-group" style="margin-bottom:12px;">
                 <label>Mã dịch vụ *</label>
                 <input type="text" name="serviceCode" class="form-control" required maxlength="20"
-                       placeholder="VD: SV_LAUNDRY" value="<%= editService != null ? editService.getServiceCode() : "" %>"/>
+                       placeholder="VD: SV_LAUNDRY" value="<%= editService != null ? ValidationUtils.esc(editService.getServiceCode()) : "" %>"/>
             </div>
             <div class="form-group" style="margin-bottom:12px;">
                 <label>Tên dịch vụ *</label>
                 <input type="text" name="serviceName" class="form-control" required maxlength="100"
-                       placeholder="VD: Giặt ủi cao cấp" value="<%= editService != null ? editService.getServiceName() : "" %>"/>
+                       placeholder="VD: Giặt ủi cao cấp" value="<%= editService != null ? ValidationUtils.esc(editService.getServiceName()) : "" %>"/>
             </div>
             <div class="form-group" style="margin-bottom:12px;">
                 <label>Đơn giá (VNĐ) *</label>
@@ -58,7 +60,7 @@
             <div class="form-group" style="margin-bottom:12px;">
                 <label>Mô tả</label>
                 <textarea name="description" class="form-control" rows="3"
-                          placeholder="Mô tả chi tiết dịch vụ..."><%= editService != null && editService.getDescription() != null ? editService.getDescription() : "" %></textarea>
+                          placeholder="Mô tả chi tiết dịch vụ..."><%= editService != null && editService.getDescription() != null ? ValidationUtils.esc(editService.getDescription()) : "" %></textarea>
             </div>
             <div class="form-group" style="margin-bottom:16px; display:flex; align-items:center; gap:8px;">
                 <input type="checkbox" id="isActive" name="isActive"
@@ -105,10 +107,10 @@
                 <% if (services != null && !services.isEmpty()) {
                        for (Service s : services) { %>
                     <tr style="border-bottom:1px solid #f0f0f0;">
-                        <td style="padding:10px; font-weight:600;"><%= s.getServiceCode() %></td>
+                        <td style="padding:10px; font-weight:600;"><%= ValidationUtils.esc(s.getServiceCode()) %></td>
                         <td style="padding:10px;">
-                            <div><%= s.getServiceName() %></div>
-                            <small style="color:#777;"><%= s.getDescription() != null ? s.getDescription() : "" %></small>
+                            <div><%= ValidationUtils.esc(s.getServiceName()) %></div>
+                            <small style="color:#777;"><%= s.getDescription() != null ? ValidationUtils.esc(s.getDescription()) : "" %></small>
                         </td>
                         <td style="padding:10px;"><%= nf.format(s.getUnitPrice()) %> ₫</td>
                         <td style="padding:10px;">
@@ -126,6 +128,12 @@
                                 <button type="submit" class='btn btn-sm <%= s.isActive() ? "btn-warning" : "btn-success" %>'>
                                     <%= s.isActive() ? "Khóa" : "Mở" %>
                                 </button>
+                            </form>
+                            <form method="post" action="<%= ctx %>/admin/services" style="display:inline;"
+                                  onsubmit="return confirm('Xóa dịch vụ <%= s.getServiceCode() %>? Chỉ xóa được khi chưa phát sinh trong lưu trú.');">
+                                <input type="hidden" name="action" value="delete"/>
+                                <input type="hidden" name="serviceId" value="<%= s.getServiceId() %>"/>
+                                <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
                             </form>
                         </td>
                     </tr>

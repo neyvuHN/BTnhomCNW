@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="utils.ValidationUtils" %>
 <jsp:include page="/WEB-INF/views/common/customer-header.jsp" />
 
 <%
@@ -15,16 +16,16 @@
     </p>
 
     <% if (success != null) { %>
-        <div class="success"><%= success %></div>
+        <div class="success"><%= ValidationUtils.esc(success) %></div>
     <% } %>
     <% if (error != null) { %>
-        <div class="error"><%= error %></div>
+        <div class="error"><%= ValidationUtils.esc(error) %></div>
     <% } %>
 
     <form action="<%= request.getContextPath() %>/login" method="post">
         <div class="form-row">
             <label for="username">Tên đăng nhập</label>
-            <input id="username" type="text" name="username" value="<%= prevUser != null ? prevUser : "" %>" required>
+            <input id="username" type="text" name="username" value="<%= prevUser != null ? ValidationUtils.esc(prevUser) : "" %>" required>
         </div>
         <div class="form-row">
             <label for="password">Mật khẩu</label>

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, model.SystemPolicy" %>
+<%@ page import="java.util.List, model.SystemPolicy, utils.ValidationUtils" %>
 <%
     request.setAttribute("pageTitle", "Cấu hình Chính sách hệ thống");
     List<SystemPolicy> policies = (List<SystemPolicy>) request.getAttribute("policies");
@@ -21,7 +21,7 @@
 <% } %>
 <% if (error != null && !error.isEmpty()) { %>
     <div style="padding:12px 16px; background:#ffebee; color:#c62828; border-radius:6px; margin-bottom:16px;">
-        <%= error %>
+        <%= ValidationUtils.esc(error) %>
     </div>
 <% } %>
 
@@ -39,13 +39,13 @@
             <% if (policies != null && !policies.isEmpty()) {
                    for (SystemPolicy p : policies) { %>
                 <tr style="border-bottom:1px solid #f0f0f0;">
-                    <td style="padding:10px; font-weight:600;"><%= p.getPolicyKey() %></td>
-                    <td style="padding:10px; color:#555;"><%= p.getDescription() != null ? p.getDescription() : "" %></td>
+                    <td style="padding:10px; font-weight:600;"><%= ValidationUtils.esc(p.getPolicyKey()) %></td>
+                    <td style="padding:10px; color:#555;"><%= p.getDescription() != null ? ValidationUtils.esc(p.getDescription()) : "" %></td>
                     <td colspan="2" style="padding:10px;">
                         <form method="post" action="<%= ctx %>/admin/policies" style="display:flex; gap:8px; justify-content:flex-end;">
-                            <input type="hidden" name="policyKey" value="<%= p.getPolicyKey() %>"/>
+                            <input type="hidden" name="policyKey" value="<%= ValidationUtils.esc(p.getPolicyKey()) %>"/>
                             <input type="text" name="policyValue" class="form-control" required
-                                   value="<%= p.getPolicyValue() %>" style="width:200px;"/>
+                                   value="<%= ValidationUtils.esc(p.getPolicyValue()) %>" style="width:200px;"/>
                             <button type="submit" class="btn btn-sm btn-primary">Cập nhật</button>
                         </form>
                     </td>
