@@ -29,6 +29,7 @@ import model.Room;
 import model.RoomUpgrade;
 import model.Service;
 import model.Stay;
+import model.StayService;
 import model.User;
 import utils.AppConstants;
 import utils.AuthUtils;
