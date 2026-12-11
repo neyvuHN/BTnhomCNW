@@ -18,7 +18,8 @@
         </div>
     <% } %>
 
-    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); min-width:0;">
+        <div class="table-wrap">
         <table class="table" style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr style="border-bottom:2px solid #eee; text-align:left;">
@@ -57,6 +58,7 @@
                 <% } %>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 

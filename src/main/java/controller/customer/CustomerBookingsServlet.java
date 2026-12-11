@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Booking;
 import model.Customer;
+import model.Payment;
 import model.RoomType;
 import model.User;
 import utils.AppConstants;
@@ -18,8 +19,11 @@ import utils.ValidationUtils;
 
 import java.io.IOException;
 import java.sql.Date;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 @WebServlet("/customer/bookings")
 public class CustomerBookingsServlet extends HttpServlet {
@@ -54,7 +58,10 @@ public class CustomerBookingsServlet extends HttpServlet {
             }
 
             if ("1".equals(req.getParameter("cancelled"))) {
-                req.setAttribute("SUCCESS", "Đã hủy đơn đặt phòng thành công.");
+                String refundMsg = ValidationUtils.trimToEmpty(req.getParameter("refundInfo"));
+                req.setAttribute("SUCCESS", refundMsg.isEmpty()
+                        ? "Đã hủy đơn đặt phòng thành công."
+                        : ("Đã hủy đơn đặt phòng thành công. " + refundMsg));
             }
             loadBookingList(req, resp, customerId);
         } catch (Exception e) {
@@ -83,6 +90,8 @@ public class CustomerBookingsServlet extends HttpServlet {
                 handleCreateOnlineBooking(req, resp, customerId);
             } else if ("cancel".equals(action)) {
                 handleCancelBooking(req, resp, customerId);
+            } else if ("deposit".equals(action)) {
+                handleSubmitDeposit(req, resp, customerId);
             } else {
                 resp.sendRedirect(req.getContextPath() + "/customer/bookings");
             }
@@ -116,6 +125,7 @@ public class CustomerBookingsServlet extends HttpServlet {
         List<RoomType> availableRoomTypes = roomTypeDAO.searchAvailable(
                 checkIn, checkOut, guests, roomQty, null, null, "price_asc");
         List<RoomType> allRoomTypes = roomTypeDAO.findAllActive();
+        Map<String, String> policyMap = bookingDAO.loadBookingPolicySummary();
 
         RoomType selectedRt = null;
         if (roomTypeId != null) {
@@ -142,6 +152,7 @@ public class CustomerBookingsServlet extends HttpServlet {
         req.setAttribute("selectedRoomType", selectedRt);
         req.setAttribute("availableRoomTypes", availableRoomTypes);
         req.setAttribute("allRoomTypes", allRoomTypes);
+        req.setAttribute("policyMap", policyMap);
         req.setAttribute("activeMenu", "bookings");
         req.getRequestDispatcher("/WEB-INF/views/customer/bookings.jsp").forward(req, resp);
     }
@@ -198,12 +209,71 @@ public class CustomerBookingsServlet extends HttpServlet {
             req.getRequestDispatcher("/WEB-INF/views/common/error.jsp").forward(req, resp);
             return;
         }
+
         if ("1".equals(req.getParameter("created"))) {
             req.setAttribute("SUCCESS", "Đã gửi yêu cầu đặt phòng thành công! Đơn được tạm giữ chỗ 15 phút để chờ lễ tân xác nhận.");
+        } else if ("1".equals(req.getParameter("depositSubmitted"))) {
+            req.setAttribute("SUCCESS", "Đã gửi giao dịch thanh toán đặt cọc! Vui lòng chờ lễ tân kiểm tra và xác nhận.");
         }
+
+        forwardDetailPage(req, resp, booking);
+    }
+
+    private void forwardDetailPage(HttpServletRequest req, HttpServletResponse resp, Booking booking) throws Exception {
+        List<Payment> bookingPayments = bookingDAO.findPaymentsByBookingId(booking.getBookingId());
+        BookingDAO.CancellationQuote cancelQuote = bookingDAO.calculateCancellationQuote(booking);
+        Map<String, String> policyMap = bookingDAO.loadBookingPolicySummary();
+
+        boolean hasPendingDeposit = false;
+        for (Payment p : bookingPayments) {
+            if (AppConstants.TX_DEPOSIT.equals(p.getTransactionType())
+                    && AppConstants.TX_STATUS_PENDING.equals(p.getStatus())) {
+                hasPendingDeposit = true;
+                break;
+            }
+        }
+
         req.setAttribute("booking", booking);
+        req.setAttribute("bookingPayments", bookingPayments);
+        req.setAttribute("hasPendingDeposit", hasPendingDeposit);
+        req.setAttribute("cancelQuote", cancelQuote);
+        req.setAttribute("policyMap", policyMap);
         req.setAttribute("activeMenu", "bookings");
         req.getRequestDispatcher("/WEB-INF/views/customer/booking-detail.jsp").forward(req, resp);
+    }
+
+    private void handleSubmitDeposit(HttpServletRequest req, HttpServletResponse resp, int customerId) throws Exception {
+        Integer bookingId = ValidationUtils.parseIntOrNull(req.getParameter("bookingId"));
+        if (bookingId == null) {
+            resp.sendRedirect(req.getContextPath() + "/customer/bookings");
+            return;
+        }
+        Double amount = ValidationUtils.parseDoubleOrNull(req.getParameter("amount"));
+        String paymentMethod = ValidationUtils.trimToEmpty(req.getParameter("paymentMethod"));
+        String referenceCode = ValidationUtils.trimToNull(req.getParameter("referenceCode"));
+        String notes = ValidationUtils.trimToNull(req.getParameter("notes"));
+
+        if (amount == null || amount <= 0) {
+            Booking booking = bookingDAO.findByIdAndCustomerId(bookingId, customerId);
+            if (booking == null) {
+                throw new SecurityException("Bạn không có quyền truy cập đơn đặt phòng này.");
+            }
+            req.setAttribute("ERROR", "Số tiền đặt cọc không hợp lệ.");
+            forwardDetailPage(req, resp, booking);
+            return;
+        }
+
+        try {
+            bookingDAO.submitOnlineDeposit(bookingId, customerId, amount, paymentMethod, referenceCode, notes);
+            resp.sendRedirect(req.getContextPath() + "/customer/bookings?action=detail&id=" + bookingId + "&depositSubmitted=1");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            Booking booking = bookingDAO.findByIdAndCustomerId(bookingId, customerId);
+            if (booking == null) {
+                throw new SecurityException("Bạn không có quyền truy cập đơn đặt phòng này.");
+            }
+            req.setAttribute("ERROR", ex.getMessage());
+            forwardDetailPage(req, resp, booking);
+        }
     }
 
     private void handleCancelBooking(HttpServletRequest req, HttpServletResponse resp, int customerId) throws Exception {
@@ -217,8 +287,19 @@ public class CustomerBookingsServlet extends HttpServlet {
             return;
         }
         try {
-            bookingDAO.cancelBooking(bookingId, customerId, reason, null);
-            resp.sendRedirect(req.getContextPath() + "/customer/bookings?cancelled=1");
+            BookingDAO.CancellationQuote quote = bookingDAO.cancelBookingWithPolicy(
+                    bookingId, customerId, reason, null, false, "BankTransfer", null);
+            String refundInfo = "";
+            if (quote.getPaidDeposit() > 0) {
+                NumberFormat nf = NumberFormat.getInstance(new Locale("vi", "VN"));
+                if (quote.getRefundAmount() > 0) {
+                    refundInfo = "Hoàn " + quote.getRefundPercent() + "% cọc (" + nf.format(Math.round(quote.getRefundAmount())) + "₫, chờ lễ tân xác nhận chuyển hoàn).";
+                } else {
+                    refundInfo = "Không hoàn tiền cọc (khấu trừ " + nf.format(Math.round(quote.getForfeitedAmount())) + "₫ theo chính sách hủy trong ngày).";
+                }
+            }
+            String encodedInfo = java.net.URLEncoder.encode(refundInfo, java.nio.charset.StandardCharsets.UTF_8);
+            resp.sendRedirect(req.getContextPath() + "/customer/bookings?cancelled=1&refundInfo=" + encodedInfo);
         } catch (IllegalArgumentException | IllegalStateException ex) {
             req.setAttribute("ERROR", ex.getMessage());
             loadBookingList(req, resp, customerId);

@@ -7,7 +7,7 @@
     if (am == null) am = "";
     String pageCss = (String) request.getAttribute("pageCss");
     boolean isFullBleed = Boolean.TRUE.equals(request.getAttribute("isFullBleedPage"));
-    String ver = "20261211b";
+    String ver = "20261211d";
 %>
 <!DOCTYPE html>
 <html lang="vi">

@@ -8,6 +8,7 @@ import java.util.Map;
 
 import dao.InvoiceDAO;
 import dao.PaymentDAO;
+import dao.RoomTypeDAO;
 import dao.StayDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -17,9 +18,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import model.Booking;
 import model.Invoice;
 import model.Room;
+import model.RoomType;
 import model.Stay;
 import model.User;
 import utils.AuthUtils;
+import utils.ValidationUtils;
 
 /**
  * Controller nhan phong (Check-in), tra phong (Check-out), lap hoa don va thanh toan (/staff/stays).
@@ -30,6 +33,7 @@ public class StaffStayServlet extends HttpServlet {
     private final StayDAO stayDAO = new StayDAO();
     private final InvoiceDAO invoiceDAO = new InvoiceDAO();
     private final PaymentDAO paymentDAO = new PaymentDAO();
+    private final RoomTypeDAO roomTypeDAO = new RoomTypeDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -37,11 +41,18 @@ public class StaffStayServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         String keyword = req.getParameter("keyword");
         String status = req.getParameter("status");
+        Integer preselectedBookingId = ValidationUtils.parseIntOrNull(req.getParameter("bookingId"));
 
         try {
             List<Stay> stays = stayDAO.search(keyword, status);
             List<Booking> confirmedBookings = stayDAO.findConfirmedBookings();
             List<Room> availableRooms = stayDAO.findAvailableRooms();
+            List<RoomType> roomTypes = roomTypeDAO.findAllActive();
+
+            Map<Integer, Double> roomTypePriceMap = new HashMap<>();
+            for (RoomType rt : roomTypes) {
+                roomTypePriceMap.put(rt.getRoomTypeId(), rt.getBasePrice());
+            }
 
             Map<Integer, Invoice> invoiceMap = new HashMap<>();
             for (Stay s : stays) {
@@ -54,9 +65,12 @@ public class StaffStayServlet extends HttpServlet {
             req.setAttribute("stays", stays);
             req.setAttribute("confirmedBookings", confirmedBookings);
             req.setAttribute("availableRooms", availableRooms);
+            req.setAttribute("roomTypePriceMap", roomTypePriceMap);
+            req.setAttribute("preselectedBookingId", preselectedBookingId);
             req.setAttribute("invoiceMap", invoiceMap);
             req.setAttribute("keyword", keyword != null ? keyword : "");
             req.setAttribute("status", status != null ? status : "all");
+            req.setAttribute("activeMenu", "stays");
         } catch (Exception e) {
             req.setAttribute("error", "Không thể tải dữ liệu lưu trú: " + e.getMessage());
         }

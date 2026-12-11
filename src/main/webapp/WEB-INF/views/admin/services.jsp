@@ -31,8 +31,8 @@
     </div>
 <% } %>
 
-<div style="display:grid; grid-template-columns: 340px 1fr; gap:24px; align-items:start;">
-    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+<div class="split-sidebar-grid">
+    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); min-width:0;">
         <h3 style="margin-top:0;"><%= editService != null ? "Cập nhật dịch vụ" : "Thêm dịch vụ mới" %></h3>
         <form method="post" action="<%= ctx %>/admin/services">
             <input type="hidden" name="action" value="<%= editService != null ? "update" : "create" %>"/>
@@ -77,11 +77,11 @@
         </form>
     </div>
 
-    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); min-width:0;">
         <form method="get" action="<%= ctx %>/admin/services"
-              style="display:flex; gap:10px; margin-bottom:16px;">
+              style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
             <input type="text" name="keyword" class="form-control" placeholder="Tìm theo mã, tên, mô tả..."
-                   value="<%= keyword %>" style="flex:1;"/>
+                   value="<%= keyword %>" style="flex:1; min-width:180px;"/>
             <select name="status" class="form-control" style="width:180px;">
                 <option value="all" <%= "all".equals(status) ? "selected" : "" %>>Tất cả trạng thái</option>
                 <option value="active" <%= "active".equals(status) ? "selected" : "" %>>Đang hoạt động</option>
@@ -90,6 +90,7 @@
             <button type="submit" class="btn btn-primary">Tìm kiếm</button>
         </form>
 
+        <div class="table-wrap">
         <table class="table" style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr style="border-bottom:2px solid #eee; text-align:left;">
@@ -138,6 +139,7 @@
                 <% } %>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 

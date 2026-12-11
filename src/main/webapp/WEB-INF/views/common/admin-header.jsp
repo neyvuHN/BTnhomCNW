@@ -7,7 +7,7 @@
     if (am == null) am = "";
     String pageCss = (String) request.getAttribute("pageCss");
     boolean isAdmin = AuthUtils.isAdmin(loginUser);
-    String ver = "20261211b";
+    String ver = "20261211d";
 %>
 <!DOCTYPE html>
 <html lang="vi">

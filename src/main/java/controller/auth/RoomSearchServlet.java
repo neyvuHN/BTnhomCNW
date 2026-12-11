@@ -1,5 +1,6 @@
 package controller.auth;
 
+import dao.BookingDAO;
 import dao.RoomTypeDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,12 +12,15 @@ import model.RoomType;
 import java.io.IOException;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 @WebServlet("/rooms")
 public class RoomSearchServlet extends HttpServlet {
     private final RoomTypeDAO roomTypeDAO = new RoomTypeDAO();
+    private final BookingDAO bookingDAO = new BookingDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -30,21 +34,40 @@ public class RoomSearchServlet extends HttpServlet {
             checkOutDate = checkInDate.plusDays(1);
         }
 
+        long nights = Math.max(1, ChronoUnit.DAYS.between(checkInDate, checkOutDate));
         int guests = parsePositiveInt(req.getParameter("guests"), 2);
         int roomQty = parsePositiveInt(req.getParameter("roomQty"), 1);
         Integer roomTypeId = parseOptionalInt(req.getParameter("roomTypeId"));
         Double maxPrice = parseOptionalDouble(req.getParameter("maxPrice"));
+        if (maxPrice != null && maxPrice <= 0) {
+            maxPrice = null;
+        }
         String sortBy = req.getParameter("sort");
         if (sortBy == null || sortBy.trim().isEmpty()) {
-            sortBy = "price_asc";
+            sortBy = "recommended";
         }
+
+        List<String> selectedAmenities = new ArrayList<>();
+        String[] amenityParams = req.getParameterValues("amenity");
+        if (amenityParams != null) {
+            for (String a : amenityParams) {
+                if (a != null && !a.trim().isEmpty()) {
+                    selectedAmenities.add(a.trim());
+                }
+            }
+        }
+        boolean requireAllAmenities = "1".equals(req.getParameter("requireAllAmenities"));
 
         List<RoomType> allRoomTypes = Collections.emptyList();
         List<RoomType> matchedRoomTypes = Collections.emptyList();
+        List<String> allAmenities = Collections.emptyList();
+        Integer topRecommendedId = null;
         String dbError = null;
 
         try {
+            bookingDAO.expirePendingHolds();
             allRoomTypes = roomTypeDAO.findAllActive();
+            allAmenities = roomTypeDAO.findAllDistinctAmenities();
             matchedRoomTypes = roomTypeDAO.searchAvailable(
                     Date.valueOf(checkInDate),
                     Date.valueOf(checkOutDate),
@@ -52,8 +75,19 @@ public class RoomSearchServlet extends HttpServlet {
                     roomQty,
                     roomTypeId,
                     maxPrice,
+                    selectedAmenities,
+                    requireAllAmenities,
                     sortBy
             );
+            if (!matchedRoomTypes.isEmpty()) {
+                RoomType best = matchedRoomTypes.get(0);
+                for (RoomType rt : matchedRoomTypes) {
+                    if (rt.getMatchScore() > best.getMatchScore()) {
+                        best = rt;
+                    }
+                }
+                topRecommendedId = best.getRoomTypeId();
+            }
         } catch (Exception e) {
             dbError = "Không thể truy vấn dữ liệu phòng từ MySQL: " + e.getMessage();
         }
@@ -61,11 +95,16 @@ public class RoomSearchServlet extends HttpServlet {
         req.setAttribute("activeMenu", "rooms");
         req.setAttribute("checkIn", checkInDate.toString());
         req.setAttribute("checkOut", checkOutDate.toString());
+        req.setAttribute("nights", nights);
         req.setAttribute("guests", guests);
         req.setAttribute("roomQty", roomQty);
         req.setAttribute("selectedRoomTypeId", roomTypeId);
         req.setAttribute("maxPrice", maxPrice);
         req.setAttribute("sortBy", sortBy);
+        req.setAttribute("allAmenities", allAmenities);
+        req.setAttribute("selectedAmenities", selectedAmenities);
+        req.setAttribute("requireAllAmenities", requireAllAmenities);
+        req.setAttribute("topRecommendedId", topRecommendedId);
         req.setAttribute("allRoomTypes", allRoomTypes);
         req.setAttribute("matchedRoomTypes", matchedRoomTypes);
         req.setAttribute("dateError", dateError);

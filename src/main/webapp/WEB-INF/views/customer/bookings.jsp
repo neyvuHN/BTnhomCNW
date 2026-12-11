@@ -17,6 +17,14 @@
     Integer selectedRtId = (Integer) request.getAttribute("selectedRoomTypeId");
     List<RoomType> availableRoomTypes = (List<RoomType>) request.getAttribute("availableRoomTypes");
     List<RoomType> allRoomTypes = (List<RoomType>) request.getAttribute("allRoomTypes");
+    java.util.Map<String, String> policyMap = (java.util.Map<String, String>) request.getAttribute("policyMap");
+    double depositRateVal = AppConstants.DEFAULT_DEPOSIT_RATE;
+    int holdMinutesVal = AppConstants.DEFAULT_HOLD_MINUTES;
+    if (policyMap != null) {
+        try { depositRateVal = Double.parseDouble(policyMap.getOrDefault("deposit_rate", "0.20")); } catch (Exception ignored) {}
+        try { holdMinutesVal = Integer.parseInt(policyMap.getOrDefault("pending_hold_minutes", "15")); } catch (Exception ignored) {}
+    }
+    int depositPctVal = (int) Math.round(depositRateVal * 100);
     long nights = 1;
     try {
         nights = Math.max(1, ChronoUnit.DAYS.between(LocalDate.parse(checkIn), LocalDate.parse(checkOut)));
@@ -33,7 +41,7 @@
 
 <% if (error != null) { %><div class="error"><%= ValidationUtils.esc(error) %></div><% } %>
 
-<div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start;">
+<div class="split-detail-grid">
     <div class="panel">
         <div class="eyebrow">CHI TIẾT YÊU CẦU ĐẶT PHÒNG</div>
         <h3 style="margin-bottom: 16px;">Thông tin lưu trú</h3>
@@ -127,7 +135,7 @@
                 <strong id="sumTotal" style="color: var(--accent-primary);">0 VNĐ</strong>
             </div>
             <div style="display:flex; justify-content:space-between;">
-                <span style="color: var(--text-secondary);">Tiền cọc yêu cầu (20%)</span>
+                <span style="color: var(--text-secondary);">Tiền cọc yêu cầu (<%= depositPctVal %>%)</span>
                 <strong id="sumDeposit">0 VNĐ</strong>
             </div>
         </div>
@@ -155,7 +163,7 @@ function recalcBookingSummary() {
     }
 
     var total = price * qty * nights;
-    var deposit = Math.round(total * 0.20);
+    var deposit = Math.round(total * <%= depositRateVal %>);
 
     document.getElementById('sumNights').textContent = nights + ' đêm';
     document.getElementById('sumUnitPrice').textContent = formatVND(price);

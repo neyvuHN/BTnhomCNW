@@ -5,6 +5,8 @@
     padding: 24px 28px;
     box-shadow: var(--shadow-card);
     margin-bottom: 24px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .grid-cards {
@@ -23,6 +25,8 @@
     flex-direction: column;
     justify-content: space-between;
     transition: transform 0.2s, box-shadow 0.2s;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .card:hover {

@@ -38,7 +38,13 @@
     <div class="card">
         <div>
             <div class="card-meta">CẬP NHẬT &amp; PHẢN HỒI</div>
-            <h3>Thông báo &amp; Đánh giá</h3>
+            <h3>
+                Thông báo &amp; Đánh giá
+                <% Integer unreadObj = (Integer) request.getAttribute("unreadNotifications");
+                   if (unreadObj != null && unreadObj > 0) { %>
+                    <span class="badge badge-warning" style="margin-left: 6px; vertical-align: middle;"><%= unreadObj %> mới</span>
+                <% } %>
+            </h3>
             <p>Nhận thông báo về hạn đặt cọc, xác nhận đơn và gửi đánh giá dịch vụ sau khi hoàn tất lưu trú.</p>
         </div>
         <a class="btn btn-outline btn-sm" href="<%= request.getContextPath() %>/customer/notifications">Xem thông báo</a>

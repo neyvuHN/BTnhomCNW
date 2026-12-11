@@ -1,9 +1,12 @@
 .table-wrap {
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
 }
 
 .bt-table,
-.panel table {
+.panel table,
+.card table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 8px;
@@ -12,7 +15,9 @@
 .bt-table th,
 .bt-table td,
 .panel table th,
-.panel table td {
+.panel table td,
+.card table th,
+.card table td {
     padding: 12px 14px;
     border-bottom: 1px solid var(--border-subtle);
     text-align: left;
@@ -20,7 +25,8 @@
 }
 
 .bt-table th,
-.panel table th {
+.panel table th,
+.card table th {
     background-color: var(--bg-warm-tint);
     color: var(--text-secondary);
     font-size: 11px;
@@ -30,6 +36,7 @@
 }
 
 .bt-table tbody tr:hover,
-.panel table tbody tr:hover {
+.panel table tbody tr:hover,
+.card table tbody tr:hover {
     background-color: #FAF9F6;
 }

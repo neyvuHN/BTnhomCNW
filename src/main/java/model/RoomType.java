@@ -14,8 +14,13 @@ public class RoomType {
     private boolean active;
     private Timestamp createdAt;
 
-    // Truong bo sung phuc vu tim kiem & de xuat phong
+    // Truong bo sung phuc vu tim kiem & de xuat phong (Muc 3.12 - B6)
     private int availableCount;
+    private int matchScore;
+    private String matchSummary;
+    private int matchedAmenitiesCount;
+    private double averageRating;
+    private int reviewCount;
 
     public RoomType() {}
 
@@ -51,4 +56,19 @@ public class RoomType {
 
     public int getAvailableCount() { return availableCount; }
     public void setAvailableCount(int availableCount) { this.availableCount = availableCount; }
+
+    public int getMatchScore() { return matchScore; }
+    public void setMatchScore(int matchScore) { this.matchScore = matchScore; }
+
+    public String getMatchSummary() { return matchSummary; }
+    public void setMatchSummary(String matchSummary) { this.matchSummary = matchSummary; }
+
+    public int getMatchedAmenitiesCount() { return matchedAmenitiesCount; }
+    public void setMatchedAmenitiesCount(int matchedAmenitiesCount) { this.matchedAmenitiesCount = matchedAmenitiesCount; }
+
+    public double getAverageRating() { return averageRating; }
+    public void setAverageRating(double averageRating) { this.averageRating = averageRating; }
+
+    public int getReviewCount() { return reviewCount; }
+    public void setReviewCount(int reviewCount) { this.reviewCount = reviewCount; }
 }

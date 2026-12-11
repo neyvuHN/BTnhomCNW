@@ -18,6 +18,7 @@
     color: var(--text-primary);
     cursor: pointer;
     text-align: left;
+    white-space: nowrap;
 }
 
 .bt-date-trigger svg {
@@ -164,7 +165,8 @@
 .bt-select-wrap {
     position: relative;
     display: inline-block;
-    min-width: 110px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .bt-select-native {
@@ -177,6 +179,7 @@
 
 .bt-select-trigger {
     width: 100%;
+    max-width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -191,6 +194,14 @@
     cursor: pointer;
     text-align: left;
     white-space: nowrap;
+    overflow: hidden;
+}
+
+.bt-select-trigger > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
 }
 
 .panel .bt-select-wrap {
