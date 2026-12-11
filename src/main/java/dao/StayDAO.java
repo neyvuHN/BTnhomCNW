@@ -41,17 +41,24 @@ public class StayDAO {
         s.setCustomerName(rs.getString("customer_name"));
         s.setRoomNumber(rs.getString("room_number"));
         s.setRoomTypeName(rs.getString("room_type_name"));
+        s.setPaidDeposit(rs.getDouble("paid_deposit"));
+        s.setRequiredDeposit(rs.getDouble("required_deposit"));
+        s.setBookingEstimatedTotal(rs.getDouble("estimated_total"));
         return s;
     }
 
     public List<Stay> search(String keyword, String status) throws Exception {
         List<Stay> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder(
-                "SELECT s.*, c.full_name AS customer_name, r.room_number, rt.type_name AS room_type_name "
+                "SELECT s.*, c.full_name AS customer_name, r.room_number, rt.type_name AS room_type_name, "
+                + "COALESCE(b.paid_deposit, 0) AS paid_deposit, "
+                + "COALESCE(b.required_deposit, 0) AS required_deposit, "
+                + "COALESCE(b.estimated_total, 0) AS estimated_total "
                 + "FROM stays s "
                 + "JOIN customers c ON s.customer_id = c.customer_id "
                 + "JOIN rooms r ON s.room_id = r.room_id "
                 + "JOIN room_types rt ON r.room_type_id = rt.room_type_id "
+                + "LEFT JOIN bookings b ON s.booking_id = b.booking_id "
                 + "WHERE 1=1");
         List<Object> params = new ArrayList<>();
 
@@ -83,11 +90,15 @@ public class StayDAO {
     }
 
     public Stay findById(int stayId) throws Exception {
-        String sql = "SELECT s.*, c.full_name AS customer_name, r.room_number, rt.type_name AS room_type_name "
+        String sql = "SELECT s.*, c.full_name AS customer_name, r.room_number, rt.type_name AS room_type_name, "
+                + "COALESCE(b.paid_deposit, 0) AS paid_deposit, "
+                + "COALESCE(b.required_deposit, 0) AS required_deposit, "
+                + "COALESCE(b.estimated_total, 0) AS estimated_total "
                 + "FROM stays s "
                 + "JOIN customers c ON s.customer_id = c.customer_id "
                 + "JOIN rooms r ON s.room_id = r.room_id "
                 + "JOIN room_types rt ON r.room_type_id = rt.room_type_id "
+                + "LEFT JOIN bookings b ON s.booking_id = b.booking_id "
                 + "WHERE s.stay_id = ?";
         try (Connection conn = DBUtils.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -112,11 +123,13 @@ public class StayDAO {
                 + "FROM bookings b "
                 + "JOIN customers c ON b.customer_id = c.customer_id "
                 + "JOIN room_types rt ON b.room_type_id = rt.room_type_id "
-                + "WHERE b.status = ? "
+                + "WHERE (b.status = ? "
+                + "   OR (b.status = ? AND (SELECT COUNT(*) FROM stays s WHERE s.booking_id = b.booking_id) < b.room_quantity)) "
                 + "ORDER BY b.check_in_date ASC, b.booking_id DESC";
         try (Connection conn = DBUtils.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, AppConstants.BOOKING_CONFIRMED);
+            ps.setString(2, AppConstants.BOOKING_CHECKED_IN);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Booking b = new Booking();
@@ -195,10 +208,41 @@ public class StayDAO {
      */
     public int checkIn(Integer bookingId, int customerId, int roomId, Date expectedCheckOut,
                        double nightlyRate, Integer staffUserId, String notes) throws Exception {
+        if (nightlyRate < 0) {
+            throw new Exception("Giá phòng mỗi đêm không được âm.");
+        }
         Connection conn = null;
         try {
             conn = DBUtils.getConnection();
             conn.setAutoCommit(false);
+
+            if (bookingId != null) {
+                int roomQty = 1;
+                String bStatus;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT room_quantity, status FROM bookings WHERE booking_id = ? FOR UPDATE")) {
+                    ps.setInt(1, bookingId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            throw new Exception("Không tìm thấy đơn đặt phòng.");
+                        }
+                        roomQty = Math.max(1, rs.getInt("room_quantity"));
+                        bStatus = rs.getString("status");
+                    }
+                }
+                if (!AppConstants.BOOKING_CONFIRMED.equals(bStatus) && !AppConstants.BOOKING_CHECKED_IN.equals(bStatus)) {
+                    throw new Exception("Chỉ được nhận phòng từ đơn đặt phòng đã xác nhận (Confirmed). Trạng thái hiện tại: " + bStatus);
+                }
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT COUNT(*) FROM stays WHERE booking_id = ?")) {
+                    ps.setInt(1, bookingId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next() && rs.getInt(1) >= roomQty) {
+                            throw new Exception("Đơn đặt phòng này đã nhận đủ số lượng phòng (" + roomQty + " phòng).");
+                        }
+                    }
+                }
+            }
 
             String stayCode = "ST" + System.currentTimeMillis() % 100000000L;
             String insertStay = "INSERT INTO stays (stay_code, booking_id, customer_id, room_id, "
@@ -318,11 +362,46 @@ public class StayDAO {
             }
 
             if (bookingId != null) {
+                int roomQty = 1;
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "UPDATE bookings SET status = ? WHERE booking_id = ?")) {
-                    ps.setString(1, AppConstants.BOOKING_COMPLETED);
+                        "SELECT room_quantity FROM bookings WHERE booking_id = ? FOR UPDATE")) {
+                    ps.setInt(1, bookingId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            roomQty = Math.max(1, rs.getInt("room_quantity"));
+                        }
+                    }
+                }
+                int activeStays = 0;
+                int totalStays = 0;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT COUNT(*) AS total_cnt, "
+                        + "SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS active_cnt "
+                        + "FROM stays WHERE booking_id = ?")) {
+                    ps.setString(1, AppConstants.STAY_CHECKED_IN);
                     ps.setInt(2, bookingId);
-                    ps.executeUpdate();
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            totalStays = rs.getInt("total_cnt");
+                            activeStays = rs.getInt("active_cnt");
+                        }
+                    }
+                }
+
+                String nextBookingStatus = null;
+                if (activeStays == 0 && totalStays >= roomQty) {
+                    nextBookingStatus = AppConstants.BOOKING_COMPLETED;
+                } else if (activeStays == 0 && totalStays < roomQty) {
+                    nextBookingStatus = AppConstants.BOOKING_CONFIRMED;
+                }
+
+                if (nextBookingStatus != null) {
+                    try (PreparedStatement ps = conn.prepareStatement(
+                            "UPDATE bookings SET status = ? WHERE booking_id = ?")) {
+                        ps.setString(1, nextBookingStatus);
+                        ps.setInt(2, bookingId);
+                        ps.executeUpdate();
+                    }
                 }
             }
 

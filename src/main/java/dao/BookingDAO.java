@@ -1523,7 +1523,21 @@ public class BookingDAO {
                + "       b.status, b.cancel_reason, b.cancelled_at, b.handled_by, b.created_at, b.updated_at, "
                + "       c.full_name AS customer_name, c.phone AS customer_phone, rt.type_name AS room_type_name, "
                + "       (SELECT GROUP_CONCAT(r.room_number ORDER BY r.room_number SEPARATOR ', ') "
-               + "        FROM stays s JOIN rooms r ON s.room_id = r.room_id WHERE s.booking_id = b.booking_id) AS assigned_rooms "
+               + "        FROM stays s JOIN rooms r ON s.room_id = r.room_id WHERE s.booking_id = b.booking_id) AS assigned_rooms, "
+               + "       (SELECT GROUP_CONCAT(i.invoice_code ORDER BY i.invoice_id SEPARATOR ', ') "
+               + "        FROM invoices i WHERE i.booking_id = b.booking_id) AS inv_codes, "
+               + "       COALESCE((SELECT SUM(i.total_amount) FROM invoices i WHERE i.booking_id = b.booking_id), 0) AS inv_total_amount, "
+               + "       COALESCE((SELECT SUM(i.deposit_deducted) FROM invoices i WHERE i.booking_id = b.booking_id), 0) AS inv_deposit_deducted, "
+               + "       COALESCE((SELECT SUM(i.final_payable) FROM invoices i WHERE i.booking_id = b.booking_id), 0) AS inv_final_payable, "
+               + "       COALESCE((SELECT SUM(i.paid_amount) FROM invoices i WHERE i.booking_id = b.booking_id), 0) AS inv_paid_amount, "
+               + "       (SELECT CASE "
+               + "                 WHEN COUNT(*) = 0 THEN NULL "
+               + "                 WHEN SUM(CASE WHEN i.payment_status = 'Paid' THEN 1 ELSE 0 END) = COUNT(*) THEN 'Paid' "
+               + "                 WHEN SUM(CASE WHEN i.payment_status = 'Refunded' THEN 1 ELSE 0 END) = COUNT(*) THEN 'Refunded' "
+               + "                 WHEN SUM(i.paid_amount) > 0 THEN 'PartiallyPaid' "
+               + "                 ELSE 'Unpaid' "
+               + "               END "
+               + "        FROM invoices i WHERE i.booking_id = b.booking_id) AS inv_payment_status "
                + "FROM bookings b "
                + "JOIN customers c ON b.customer_id = c.customer_id "
                + "JOIN room_types rt ON b.room_type_id = rt.room_type_id";
@@ -1558,6 +1572,12 @@ public class BookingDAO {
         b.setCustomerPhone(rs.getString("customer_phone"));
         b.setRoomTypeName(rs.getString("room_type_name"));
         b.setAssignedRooms(rs.getString("assigned_rooms"));
+        b.setInvoiceCode(rs.getString("inv_codes"));
+        b.setInvoiceTotalAmount(rs.getDouble("inv_total_amount"));
+        b.setInvoiceDepositDeducted(rs.getDouble("inv_deposit_deducted"));
+        b.setInvoiceFinalPayable(rs.getDouble("inv_final_payable"));
+        b.setInvoicePaidAmount(rs.getDouble("inv_paid_amount"));
+        b.setInvoicePaymentStatus(rs.getString("inv_payment_status"));
         return b;
     }
 

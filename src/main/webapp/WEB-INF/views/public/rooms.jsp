@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, java.util.Locale, java.util.Set, java.util.HashSet, model.RoomType, model.User, utils.AuthUtils, utils.ValidationUtils" %>
+<%@ page import="java.util.List, java.util.Locale, java.util.Map, java.util.Set, java.util.HashSet, model.Review, model.RoomType, model.User, utils.AuthUtils, utils.ValidationUtils" %>
 <jsp:include page="/WEB-INF/views/common/customer-header.jsp" />
 
 <%
@@ -21,6 +21,7 @@
     List<RoomType> matchedRoomTypes = (List<RoomType>) request.getAttribute("matchedRoomTypes");
     List<String> allAmenities = (List<String>) request.getAttribute("allAmenities");
     List<String> selectedAmenities = (List<String>) request.getAttribute("selectedAmenities");
+    Map<Integer, List<Review>> visibleReviewsByRoomType = (Map<Integer, List<Review>>) request.getAttribute("visibleReviewsByRoomType");
     boolean requireAllAmenities = Boolean.TRUE.equals(request.getAttribute("requireAllAmenities"));
 
     Set<String> selectedAmenityLower = new HashSet<>();
@@ -177,6 +178,19 @@
                         </div>
                     </div>
                     <h3><%= ValidationUtils.esc(rt.getTypeName()) %></h3>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px;">
+                        <% if (rt.getReviewCount() > 0) { %>
+                            <span style="color: #C98A1A; font-weight: 700;">&#9733; <%= String.format(Locale.US, "%.1f", rt.getAverageRating()) %></span>
+                            <span style="color: var(--text-muted);">(<%= rt.getReviewCount() %> đánh giá)</span>
+                        <% } else { %>
+                            <span style="color: var(--text-muted);">Chưa có đánh giá</span>
+                        <% } %>
+                        <button type="button"
+                                onclick="openModal('rtReviewsModal_<%= rt.getRoomTypeId() %>')"
+                                style="background: none; border: none; padding: 0; color: var(--accent-primary); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                            Xem đánh giá
+                        </button>
+                    </div>
                     <p><%= rt.getDescription() != null ? ValidationUtils.esc(rt.getDescription()) : "" %></p>
 
                     <% if (rt.getMatchSummary() != null && !rt.getMatchSummary().isEmpty()) { %>
@@ -221,6 +235,57 @@
             </div>
         <% } %>
     </div>
+
+    <% for (RoomType rt : matchedRoomTypes) {
+        List<Review> rtReviews = visibleReviewsByRoomType != null ? visibleReviewsByRoomType.get(rt.getRoomTypeId()) : null;
+    %>
+    <div id="rtReviewsModal_<%= rt.getRoomTypeId() %>" class="bt-modal-backdrop"
+         onclick="if (event.target === this) closeModal('rtReviewsModal_<%= rt.getRoomTypeId() %>')">
+        <div class="bt-modal" style="max-width: 580px;">
+            <div class="bt-modal-header">
+                <h3>Đánh giá · <%= ValidationUtils.esc(rt.getTypeName()) %></h3>
+                <button type="button" class="bt-modal-close" onclick="closeModal('rtReviewsModal_<%= rt.getRoomTypeId() %>')">&times;</button>
+            </div>
+            <div class="bt-modal-body" style="max-height: 65vh; overflow-y: auto;">
+                <% if (rtReviews != null && !rtReviews.isEmpty()) { %>
+                    <div style="margin-bottom: 12px; font-size: 13.5px; color: var(--text-secondary);">
+                        Điểm trung bình: <strong style="color: #C98A1A;">&#9733; <%= String.format(Locale.US, "%.1f", rt.getAverageRating()) %>/5</strong>
+                        từ <strong><%= rt.getReviewCount() %></strong> lượt lưu trú thực tế.
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <% for (Review rv : rtReviews) { %>
+                            <div style="border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                    <strong><%= ValidationUtils.esc(rv.getCustomerName()) %></strong>
+                                    <span style="color: #C98A1A; font-weight: 700; font-size: 13px;">
+                                        <% for (int s = 1; s <= 5; s++) { %><%= s <= rv.getRating() ? "&#9733;" : "&#9734;" %><% } %>
+                                    </span>
+                                </div>
+                                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+                                    Phòng <%= ValidationUtils.esc(rv.getRoomNumber()) %> · <%= rv.getCreatedAt() != null ? rv.getCreatedAt().toString().substring(0, 10) : "" %>
+                                </div>
+                                <p style="margin: 8px 0 0; font-size: 13.5px; color: var(--text-primary);"><%= ValidationUtils.esc(rv.getComment()) %></p>
+                                <% if (rv.getStaffReply() != null && !rv.getStaffReply().trim().isEmpty()) { %>
+                                    <div style="margin-top: 8px; padding: 8px 10px; background: var(--bg-warm-tint); border-left: 3px solid var(--accent-primary); font-size: 12.5px; color: var(--text-secondary);">
+                                        <strong>Phản hồi từ Aurore:</strong> <%= ValidationUtils.esc(rv.getStaffReply()) %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% } %>
+                    </div>
+                <% } else { %>
+                    <div style="padding: 18px; background: var(--bg-warm-tint); border-radius: var(--radius-sm); font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;">
+                        Hạng phòng này hiện chưa có đánh giá công khai nào.
+                        Khách hàng có thể gửi đánh giá sau khi hoàn tất lưu trú (<strong>CheckedOut</strong>) tại mục <strong>Đánh giá</strong>.
+                    </div>
+                <% } %>
+            </div>
+            <div class="bt-modal-footer">
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('rtReviewsModal_<%= rt.getRoomTypeId() %>')">Đóng</button>
+            </div>
+        </div>
+    </div>
+    <% } %>
 <% } else if (dbError == null) { %>
     <div class="panel">
         <p style="margin: 0; color: var(--text-secondary);">

@@ -1,12 +1,14 @@
 package controller.auth;
 
 import dao.BookingDAO;
+import dao.ReviewDAO;
 import dao.RoomTypeDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.Review;
 import model.RoomType;
 
 import java.io.IOException;
@@ -16,11 +18,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/rooms")
 public class RoomSearchServlet extends HttpServlet {
     private final RoomTypeDAO roomTypeDAO = new RoomTypeDAO();
     private final BookingDAO bookingDAO = new BookingDAO();
+    private final ReviewDAO reviewDAO = new ReviewDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -61,6 +65,7 @@ public class RoomSearchServlet extends HttpServlet {
         List<RoomType> allRoomTypes = Collections.emptyList();
         List<RoomType> matchedRoomTypes = Collections.emptyList();
         List<String> allAmenities = Collections.emptyList();
+        Map<Integer, List<Review>> visibleReviewsByRoomType = Collections.emptyMap();
         Integer topRecommendedId = null;
         String dbError = null;
 
@@ -68,6 +73,7 @@ public class RoomSearchServlet extends HttpServlet {
             bookingDAO.expirePendingHolds();
             allRoomTypes = roomTypeDAO.findAllActive();
             allAmenities = roomTypeDAO.findAllDistinctAmenities();
+            visibleReviewsByRoomType = reviewDAO.findVisibleGroupedByRoomType(5);
             matchedRoomTypes = roomTypeDAO.searchAvailable(
                     Date.valueOf(checkInDate),
                     Date.valueOf(checkOutDate),
@@ -107,6 +113,7 @@ public class RoomSearchServlet extends HttpServlet {
         req.setAttribute("topRecommendedId", topRecommendedId);
         req.setAttribute("allRoomTypes", allRoomTypes);
         req.setAttribute("matchedRoomTypes", matchedRoomTypes);
+        req.setAttribute("visibleReviewsByRoomType", visibleReviewsByRoomType);
         req.setAttribute("dateError", dateError);
         req.setAttribute("dbError", dbError);
 

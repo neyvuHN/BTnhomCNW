@@ -81,12 +81,11 @@ public class RoomUpgradeDAO {
             }
             double priceDiff = Math.max(0.0, (newNightlyRate - oldRate) * remainingNights);
 
-            // Cap nhat stay
+            // Cap nhat phong moi cho stay (giu nguyen nightly_rate goc de khong tinh trung chenh lech trong hoa don)
             try (PreparedStatement ps = conn.prepareStatement(
-                    "UPDATE stays SET room_id = ?, nightly_rate = ? WHERE stay_id = ?")) {
+                    "UPDATE stays SET room_id = ? WHERE stay_id = ?")) {
                 ps.setInt(1, newRoomId);
-                ps.setDouble(2, newNightlyRate);
-                ps.setInt(3, stayId);
+                ps.setInt(2, stayId);
                 ps.executeUpdate();
             }
 

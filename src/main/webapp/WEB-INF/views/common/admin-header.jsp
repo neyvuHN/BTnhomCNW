@@ -4,7 +4,26 @@
     String ctx = request.getContextPath();
     User loginUser = AuthUtils.getLoginUser(request);
     String am = (String) request.getAttribute("activeMenu");
-    if (am == null) am = "";
+    if (am == null || am.trim().isEmpty()) {
+        String fwdPath = (String) request.getAttribute("jakarta.servlet.forward.servlet_path");
+        String sp = fwdPath != null ? fwdPath : request.getServletPath();
+        if ("/admin/dashboard".equals(sp)) am = "admin-dashboard";
+        else if ("/admin/room-types".equals(sp)) am = "room-types";
+        else if ("/admin/rooms".equals(sp)) am = "admin-rooms";
+        else if ("/admin/services".equals(sp)) am = "services";
+        else if ("/admin/users".equals(sp)) am = "users";
+        else if ("/admin/policies".equals(sp)) am = "policies";
+        else if ("/admin/stats".equals(sp)) am = "stats";
+        else if ("/staff/dashboard".equals(sp)) am = "staff-dashboard";
+        else if ("/staff/rooms".equals(sp)) am = "staff-rooms";
+        else if ("/staff/bookings".equals(sp)) am = "bookings";
+        else if ("/staff/calendar".equals(sp)) am = "calendar";
+        else if ("/staff/stays".equals(sp)) am = "stays";
+        else if ("/staff/housekeeping".equals(sp)) am = "housekeeping";
+        else if ("/staff/customers".equals(sp)) am = "customers";
+        else if ("/staff/reviews".equals(sp)) am = "reviews";
+        else am = "";
+    }
     String pageCss = (String) request.getAttribute("pageCss");
     boolean isAdmin = AuthUtils.isAdmin(loginUser);
     String ver = "20261211d";

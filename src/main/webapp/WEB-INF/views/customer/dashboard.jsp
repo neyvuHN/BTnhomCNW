@@ -47,7 +47,10 @@
             </h3>
             <p>Nhận thông báo về hạn đặt cọc, xác nhận đơn và gửi đánh giá dịch vụ sau khi hoàn tất lưu trú.</p>
         </div>
-        <a class="btn btn-outline btn-sm" href="<%= request.getContextPath() %>/customer/notifications">Xem thông báo</a>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a class="btn btn-outline btn-sm" href="<%= request.getContextPath() %>/customer/notifications">Xem thông báo</a>
+            <a class="btn btn-outline btn-sm" href="<%= request.getContextPath() %>/customer/reviews">Đánh giá lưu trú</a>
+        </div>
     </div>
 </div>
 

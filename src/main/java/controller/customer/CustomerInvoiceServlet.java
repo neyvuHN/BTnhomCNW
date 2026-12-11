@@ -41,6 +41,7 @@ public class CustomerInvoiceServlet extends HttpServlet {
             req.setAttribute("error", "Không thể tải danh sách hóa đơn: " + e.getMessage());
         }
 
+        req.setAttribute("activeMenu", "invoices");
         req.getRequestDispatcher("/WEB-INF/views/customer/invoices.jsp").forward(req, resp);
     }
 }

@@ -47,6 +47,7 @@ public class AdminServiceServlet extends HttpServlet {
             req.setAttribute("error", "Không thể tải danh sách dịch vụ: " + e.getMessage());
         }
 
+        req.setAttribute("activeMenu", "services");
         req.getRequestDispatcher("/WEB-INF/views/admin/services.jsp").forward(req, resp);
     }
 
