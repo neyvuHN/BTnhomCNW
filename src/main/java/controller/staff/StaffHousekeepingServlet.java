@@ -45,6 +45,7 @@ public class StaffHousekeepingServlet extends HttpServlet {
             req.setAttribute("error", "Không thể tải dữ liệu buồng phòng: " + e.getMessage());
         }
 
+        req.setAttribute("activeMenu", "housekeeping");
         req.getRequestDispatcher("/WEB-INF/views/staff/housekeeping.jsp").forward(req, resp);
     }
 

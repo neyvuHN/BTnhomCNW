@@ -4,7 +4,19 @@
     String ctx = request.getContextPath();
     User loginUser = AuthUtils.getLoginUser(request);
     String am = (String) request.getAttribute("activeMenu");
-    if (am == null) am = "";
+    if (am == null || am.trim().isEmpty()) {
+        String fwdPath = (String) request.getAttribute("jakarta.servlet.forward.servlet_path");
+        String sp = fwdPath != null ? fwdPath : request.getServletPath();
+        if ("/home".equals(sp)) am = "home";
+        else if ("/rooms".equals(sp)) am = "rooms";
+        else if ("/customer/dashboard".equals(sp)) am = "dashboard";
+        else if ("/customer/bookings".equals(sp)) am = "bookings";
+        else if ("/customer/invoices".equals(sp)) am = "invoices";
+        else if ("/customer/loyalty".equals(sp)) am = "loyalty";
+        else if ("/customer/notifications".equals(sp)) am = "notifications";
+        else if ("/customer/reviews".equals(sp)) am = "reviews";
+        else am = "";
+    }
     String pageCss = (String) request.getAttribute("pageCss");
     boolean isFullBleed = Boolean.TRUE.equals(request.getAttribute("isFullBleedPage"));
     String ver = "20261211d";
@@ -46,6 +58,7 @@
                 <a href="<%= ctx %>/customer/invoices" class='<%= "invoices".equals(am) ? "active" : "" %>'>HÓA ĐƠN</a>
                 <a href="<%= ctx %>/customer/loyalty" class='<%= "loyalty".equals(am) ? "active" : "" %>'>THÀNH VIÊN</a>
                 <a href="<%= ctx %>/customer/notifications" class='<%= "notifications".equals(am) ? "active" : "" %>'>THÔNG BÁO</a>
+                <a href="<%= ctx %>/customer/reviews" class='<%= "reviews".equals(am) ? "active" : "" %>'>ĐÁNH GIÁ</a>
             <% } else { %>
                 <a href="<%= ctx %>/home" class='<%= "home".equals(am) ? "active" : "" %>'>TRANG CHỦ</a>
                 <a href="<%= ctx %>/rooms" class='<%= "rooms".equals(am) ? "active" : "" %>'>HẠNG PHÒNG</a>

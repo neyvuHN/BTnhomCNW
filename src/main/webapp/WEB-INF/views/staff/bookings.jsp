@@ -169,7 +169,7 @@
                     <th>Khách hàng</th>
                     <th>Loại phòng &amp; SL</th>
                     <th>Nhận – Trả phòng</th>
-                    <th>Tổng / Cọc 20%</th>
+                    <th>Tổng / Cọc / Thanh toán</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
                 </tr>
@@ -218,13 +218,36 @@
                         <% } %>
                     </td>
                     <td>
-                        <div><strong><%= String.format("%,.0f", b.getEstimatedTotal()) %>₫</strong></div>
-                        <div style="font-size: 12px; color: var(--text-muted);">
-                            Cọc: <%= String.format("%,.0f", b.getRequiredDeposit()) %>₫ ·
-                            <span style='color: <%= remainingDep <= 0.01 ? "var(--success-text)" : "var(--warning-text)" %>; font-weight: 600;'>
-                                Đã: <%= String.format("%,.0f", b.getPaidDeposit()) %>₫
-                            </span>
+                        <%
+                            boolean hasInv = b.getInvoiceCode() != null && !b.getInvoiceCode().isEmpty();
+                            double displayTotal = hasInv && b.getInvoiceTotalAmount() > 0 ? b.getInvoiceTotalAmount() : b.getEstimatedTotal();
+                            double invRemaining = hasInv ? Math.max(0.0, b.getInvoiceFinalPayable() - b.getInvoicePaidAmount()) : Math.max(0.0, b.getEstimatedTotal() - b.getPaidDeposit());
+                            String invPaySt = b.getInvoicePaymentStatus();
+                        %>
+                        <div><strong>Tổng: <%= String.format("%,.0f", displayTotal) %>₫</strong></div>
+                        <div style="font-size: 11.5px; color: var(--text-muted);">
+                            Cọc: <strong style='color: <%= remainingDep <= 0.01 ? "var(--success-text)" : "var(--warning-text)" %>;'><%= String.format("%,.0f", b.getPaidDeposit()) %>₫</strong> / <%= String.format("%,.0f", b.getRequiredDeposit()) %>₫
                         </div>
+                        <% if (hasInv) { %>
+                            <div style="font-size: 11.5px; color: var(--text-muted);">
+                                Đã TT HĐ: <strong><%= String.format("%,.0f", b.getInvoicePaidAmount()) %>₫</strong> ·
+                                Còn lại: <strong style='color: <%= invRemaining <= 0.01 ? "var(--success-text)" : "var(--danger-text)" %>;'><%= String.format("%,.0f", invRemaining) %>₫</strong>
+                            </div>
+                            <div style="margin-top: 3px;">
+                                <span class='badge <%= "Paid".equals(invPaySt) ? "badge-success" : ("PartiallyPaid".equals(invPaySt) ? "badge-warning" : "badge-danger") %>'>
+                                    <%= "Paid".equals(invPaySt) ? "Đã đóng đủ" : ("PartiallyPaid".equals(invPaySt) ? "Đóng 1 phần" : "Chưa đóng HĐ") %>
+                                </span>
+                            </div>
+                        <% } else { %>
+                            <div style="font-size: 11.5px; color: var(--text-muted);">
+                                Còn lại (ước tính): <strong><%= String.format("%,.0f", invRemaining) %>₫</strong>
+                            </div>
+                            <div style="margin-top: 3px;">
+                                <span class='badge <%= remainingDep <= 0.01 ? "badge-success" : "badge-warning" %>'>
+                                    <%= remainingDep <= 0.01 ? "Đã đóng đủ cọc" : "Chưa đóng đủ cọc" %>
+                                </span>
+                            </div>
+                        <% } %>
                     </td>
                     <td><span class='badge <%= badgeCls %>'><%= ValidationUtils.esc(st) %></span></td>
                     <td>
@@ -237,7 +260,16 @@
                                     data-roomtype="<%= ValidationUtils.esc(b.getRoomTypeName()) %> (<%= b.getRoomQuantity() %> phòng · <%= b.getGuestCount() %> khách)"
                                     data-assigned="<%= ValidationUtils.esc(b.getAssignedRooms()) %>"
                                     data-dates="<%= b.getCheckInDate() %> → <%= b.getCheckOutDate() %>"
-                                    data-money="<%= String.format("%,.0f", b.getEstimatedTotal()) %>₫ (Cọc: <%= String.format("%,.0f", b.getRequiredDeposit()) %>₫ · Đã: <%= String.format("%,.0f", b.getPaidDeposit()) %>₫)"
+                                    data-money="<%= String.format("%,.0f", displayTotal) %>₫"
+                                    data-reqdep="<%= String.format("%,.0f", b.getRequiredDeposit()) %>₫"
+                                    data-paiddep="<%= String.format("%,.0f", b.getPaidDeposit()) %>₫"
+                                    data-invcode="<%= ValidationUtils.esc(b.getInvoiceCode()) %>"
+                                    data-invpaid="<%= String.format("%,.0f", b.getInvoicePaidAmount()) %>₫"
+                                    data-remaining="<%= String.format("%,.0f", invRemaining) %>₫"
+                                    data-remainingnum="<%= (long) Math.round(invRemaining) %>"
+                                    data-paystatus='<%= hasInv ? ("Paid".equals(invPaySt) ? "Đã đóng đủ (Paid)" : ("PartiallyPaid".equals(invPaySt) ? "Đóng một phần (PartiallyPaid)" : "Chưa thanh toán (Unpaid)")) : (remainingDep <= 0.01 ? "Đã đóng đủ cọc (Chờ xuất HĐ)" : "Chưa đóng đủ cọc") %>'
+                                    data-paybadge='<%= hasInv ? ("Paid".equals(invPaySt) ? "badge-success" : ("PartiallyPaid".equals(invPaySt) ? "badge-warning" : "badge-danger")) : (remainingDep <= 0.01 ? "badge-success" : "badge-warning") %>'
+                                    data-staylink='<%= (AppConstants.BOOKING_CHECKED_IN.equals(st) || AppConstants.BOOKING_COMPLETED.equals(st)) ? (ctx + "/staff/stays?keyword=" + java.net.URLEncoder.encode(b.getCustomerName(), "UTF-8")) : "" %>'
                                     data-requests="<%= ValidationUtils.esc(b.getSpecialRequests()) %>"
                                     data-cancel="<%= ValidationUtils.esc(b.getCancelReason()) %>"
                                     onclick="openBookingDetailModal(this)">
@@ -785,8 +817,20 @@
                 <strong id="dtDates"></strong>
             </div>
             <div>
-                <div style="color: var(--text-muted); font-size: 11px;">TỔNG DỰ KIẾN / CỌC</div>
+                <div style="color: var(--text-muted); font-size: 11px;">TỔNG TIỀN</div>
                 <strong id="dtMoney"></strong>
+            </div>
+            <div style="grid-column: 1 / -1; padding: 12px; background: var(--bg-warm-tint); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Tình trạng Thanh toán</span>
+                    <span id="dtPayBadge" class="badge"></span>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 13px;">
+                    <div><span style="color:var(--text-secondary);">Cọc đã đóng / Yêu cầu:</span><br><strong id="dtDepositInfo"></strong></div>
+                    <div><span style="color:var(--text-secondary);">Đã thanh toán hóa đơn:</span><br><strong id="dtInvPaidInfo"></strong></div>
+                    <div><span style="color:var(--text-secondary);">Còn lại cần đóng:</span><br><strong id="dtRemainingInfo"></strong></div>
+                    <div><span style="color:var(--text-secondary);">Mã hóa đơn:</span><br><strong id="dtInvCodeInfo"></strong></div>
+                </div>
             </div>
             <div style="grid-column: 1 / -1;">
                 <div style="color: var(--text-muted); font-size: 11px;">YÊU CẦU BỔ SUNG</div>
@@ -797,6 +841,7 @@
             </div>
         </div>
         <div class="bt-modal-footer">
+            <a id="dtStayLink" class="btn btn-sm" href="<%= ctx %>/staff/stays" style="display:none;">Mở Lưu trú &amp; Thu tiền</a>
             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('bookingDetailModal')">Đóng</button>
         </div>
     </div>
@@ -812,6 +857,22 @@ function openBookingDetailModal(btn) {
     document.getElementById('dtAssignedRooms').textContent = d.assigned ? ('Phòng ' + d.assigned) : 'Chưa phân phòng (đặt theo hạng phòng, phân phòng khi nhận phòng)';
     document.getElementById('dtDates').textContent = d.dates || '';
     document.getElementById('dtMoney').textContent = d.money || '';
+    document.getElementById('dtDepositInfo').textContent = (d.paiddep || '0₫') + ' / ' + (d.reqdep || '0₫');
+    document.getElementById('dtInvPaidInfo').textContent = d.invcode ? (d.invpaid || '0₫') : '0₫ (Chưa xuất HĐ)';
+    var remEl = document.getElementById('dtRemainingInfo');
+    remEl.textContent = d.remaining || '0₫';
+    remEl.style.color = Number(d.remainingnum || 0) > 0 ? 'var(--danger-text)' : 'var(--success-text)';
+    document.getElementById('dtInvCodeInfo').textContent = d.invcode || 'Chưa xuất';
+    var payBadge = document.getElementById('dtPayBadge');
+    payBadge.textContent = d.paystatus || '';
+    payBadge.className = 'badge ' + (d.paybadge || '');
+    var stayLink = document.getElementById('dtStayLink');
+    if (d.staylink) {
+        stayLink.href = d.staylink;
+        stayLink.style.display = 'inline-flex';
+    } else {
+        stayLink.style.display = 'none';
+    }
     document.getElementById('dtRequests').textContent = d.requests || 'Không có';
     var cancelBox = document.getElementById('dtCancelBox');
     if (d.cancel) {

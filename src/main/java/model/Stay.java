@@ -22,6 +22,9 @@ public class Stay {
     private String customerName;
     private String roomNumber;
     private String roomTypeName;
+    private double paidDeposit;
+    private double requiredDeposit;
+    private double bookingEstimatedTotal;
 
     public Stay() {}
 
@@ -72,4 +75,13 @@ public class Stay {
 
     public String getRoomTypeName() { return roomTypeName; }
     public void setRoomTypeName(String roomTypeName) { this.roomTypeName = roomTypeName; }
+
+    public double getPaidDeposit() { return paidDeposit; }
+    public void setPaidDeposit(double paidDeposit) { this.paidDeposit = paidDeposit; }
+
+    public double getRequiredDeposit() { return requiredDeposit; }
+    public void setRequiredDeposit(double requiredDeposit) { this.requiredDeposit = requiredDeposit; }
+
+    public double getBookingEstimatedTotal() { return bookingEstimatedTotal; }
+    public void setBookingEstimatedTotal(double bookingEstimatedTotal) { this.bookingEstimatedTotal = bookingEstimatedTotal; }
 }

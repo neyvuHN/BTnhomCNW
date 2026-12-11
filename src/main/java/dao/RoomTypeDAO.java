@@ -20,14 +20,25 @@ public class RoomTypeDAO {
 
     public List<RoomType> findAllActive() throws Exception {
         List<RoomType> list = new ArrayList<>();
-        String sql = "SELECT room_type_id, type_code, type_name, description, standard_capacity, "
-                + "amenities, base_price, image_url, is_active, created_at "
-                + "FROM room_types WHERE is_active = 1 ORDER BY base_price ASC";
+        String sql = "SELECT rt.room_type_id, rt.type_code, rt.type_name, rt.description, rt.standard_capacity, "
+                + "rt.amenities, rt.base_price, rt.image_url, rt.is_active, rt.created_at, "
+                + "COALESCE((SELECT AVG(rv.rating) FROM reviews rv "
+                + "          JOIN stays st ON rv.stay_id = st.stay_id "
+                + "          JOIN rooms r3 ON st.room_id = r3.room_id "
+                + "          WHERE r3.room_type_id = rt.room_type_id AND rv.status = 'Visible'), 0) AS avg_rating, "
+                + "(SELECT COUNT(*) FROM reviews rv "
+                + " JOIN stays st ON rv.stay_id = st.stay_id "
+                + " JOIN rooms r3 ON st.room_id = r3.room_id "
+                + " WHERE r3.room_type_id = rt.room_type_id AND rv.status = 'Visible') AS review_count "
+                + "FROM room_types rt WHERE rt.is_active = 1 ORDER BY rt.base_price ASC";
         try (Connection conn = DBUtils.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                list.add(mapRow(rs));
+                RoomType rt = mapRow(rs);
+                rt.setAverageRating(rs.getDouble("avg_rating"));
+                rt.setReviewCount(rs.getInt("review_count"));
+                list.add(rt);
             }
         }
         return list;

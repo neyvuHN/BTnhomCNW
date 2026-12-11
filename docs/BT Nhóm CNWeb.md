@@ -49,7 +49,7 @@ Customer là khách hàng đã đăng ký và đăng nhập tài khoản, đư�
 * [Đ2-B1] {**Quản lý dịch vụ phát sinh:** Xem danh sách dịch vụ đã sử dụng trong thời gian lưu trú và chi phí tương ứng.}  
 * **Chương trình khách hàng thân thiết:** Theo dõi điểm tích lũy, hạng thành viên, ưu đãi hiện tại và sử dụng điểm để giảm giá theo quy định.  
 * **Thông báo:** Nhận thông báo về trạng thái đơn đặt phòng, thời hạn thanh toán tiền cọc, lịch nhận phòng và các thông tin liên quan.  
-* **Đánh giá dịch vụ:** Gửi đánh giá sau khi hoàn tất lưu trú; xem phản hồi từ khách sạn.
+* [Đ3-A3] {**Đánh giá dịch vụ:** Gửi đánh giá sau khi hoàn tất lưu trú; xem phản hồi từ khách sạn.}
 
 [Đ1-E5] {Customer chỉ được xem và quản lý thông tin, đơn đặt phòng, hóa đơn, giao dịch và đánh giá thuộc tài khoản của mình; không được truy cập các chức năng quản lý nội bộ.}
 
@@ -67,9 +67,9 @@ Staff là nhân viên lễ tân hoặc nhân viên quản lý khách sạn, có 
 * **Quản lý vệ sinh và bảo trì:** Tiếp nhận công việc dọn dẹp sau khi khách trả phòng, cập nhật trạng thái vệ sinh, ghi nhận sự cố và chuyển phòng sang trạng thái Bảo trì khi cần thiết.  
 * **Quản lý dịch vụ phát sinh:** Ghi nhận dịch vụ khách sử dụng trong thời gian lưu trú, số lượng và chi phí tương ứng để tổng hợp vào hóa đơn.  
 * **Quản lý nâng cấp phòng:** Kiểm tra khả năng đáp ứng, thực hiện đổi sang phòng khác theo yêu cầu của khách và ghi nhận phần chênh lệch giá.  
-* **Quản lý đánh giá:** Xem đánh giá của khách hàng và phản hồi các đánh giá theo quyền được cấp.  
+* [Đ3-A4] {**Quản lý đánh giá:** Xem đánh giá của khách hàng và phản hồi các đánh giá theo quyền được cấp.}  
 * **Quản lý khách hàng thân thiết:** Tra cứu hạng thành viên, điểm tích lũy và lịch sử sử dụng ưu đãi của khách hàng phục vụ nghiệp vụ tại quầy.  
-* **Theo dõi lịch đặt phòng:** Xem lịch sử dụng phòng theo ngày hoặc tháng để theo dõi tình trạng đặt phòng và chuẩn bị đón khách.
+* [Đ3-A1, Đ3-A2] {**Theo dõi lịch đặt phòng:** Xem lịch sử dụng phòng theo ngày hoặc tháng để theo dõi tình trạng đặt phòng và chuẩn bị đón khách.}
 
 [Đ1-D1] {Staff không được tự thay đổi quyền hạn, tạo tài khoản Admin, xóa hoặc khóa tài khoản Admin, thay đổi cấu hình phân quyền, quản lý danh mục loại phòng hoặc thông tin cơ bản của phòng và can thiệp vào dữ liệu quản trị ngoài phạm vi được cấp quyền.}
 
@@ -84,7 +84,7 @@ Admin có quyền quản lý toàn bộ hệ thống, bao gồm:
 * **Quản lý dịch vụ:** Thêm, cập nhật, ngừng kinh doanh các dịch vụ phát sinh và thiết lập giá dịch vụ.  
 * **Quản lý chương trình khách hàng thân thiết:** Thiết lập quy tắc tích điểm, điều kiện thăng hạng, tỷ lệ ưu đãi và chính sách sử dụng điểm.  
 * **Quản lý thông báo:** Thiết lập nội dung và loại thông báo được gửi đến khách hàng.  
-* **Quản lý đánh giá:** Theo dõi, kiểm duyệt và phản hồi đánh giá của khách hàng.  
+* [Đ3-A4, Đ3-A5] {**Quản lý đánh giá:** Theo dõi, kiểm duyệt và phản hồi đánh giá của khách hàng.}  
 * **Thống kê:** Theo dõi tổng số phòng, tình trạng phòng, số lượng khách hàng, lượt đặt phòng, lượt lưu trú, doanh thu, dịch vụ được sử dụng và thống kê khách hàng theo hạng thành viên.  
 * **Toàn bộ quyền của Staff:** Admin có thể trực tiếp thực hiện các nghiệp vụ tiếp nhận khách, xử lý đơn đặt phòng, nhận phòng, trả phòng, thanh toán và các nghiệp vụ vận hành khác thay cho Staff.
 
@@ -318,11 +318,11 @@ Thông báo được hiển thị trên website thông qua tài khoản Customer
 
 ### **3.11. Quản lý lịch đặt phòng dạng Calendar**
 
-Hệ thống cung cấp giao diện lịch đặt phòng để Staff/Admin theo dõi tình trạng sử dụng phòng theo ngày hoặc tháng.
+[Đ3-A1] {Hệ thống cung cấp giao diện lịch đặt phòng để Staff/Admin theo dõi tình trạng sử dụng phòng theo ngày hoặc tháng.}
 
-Mỗi phòng được hiển thị tương ứng với một dòng trên lịch. Các khoảng thời gian có đơn đặt phòng hoặc lượt lưu trú được biểu diễn theo thời gian nhận và trả phòng. Hệ thống phân biệt các trạng thái Pending, Confirmed và CheckedIn bằng cách hiển thị màu sắc hoặc ký hiệu khác nhau.
+[Đ3-A1] {Mỗi phòng được hiển thị tương ứng với một dòng trên lịch. Các khoảng thời gian có đơn đặt phòng hoặc lượt lưu trú được biểu diễn theo thời gian nhận và trả phòng. Hệ thống phân biệt các trạng thái Pending, Confirmed và CheckedIn bằng cách hiển thị màu sắc hoặc ký hiệu khác nhau.}
 
-Staff/Admin có thể xem chi tiết đơn đặt phòng khi lựa chọn một khoảng thời gian trên lịch, theo dõi các phòng sắp có khách nhận, kiểm tra lịch sử sử dụng và phát hiện nguy cơ đặt trùng. Lịch đặt phòng sử dụng cùng nguồn dữ liệu với chức năng quản lý đặt phòng, đảm bảo thông tin hiển thị được cập nhật thống nhất khi đơn thay đổi trạng thái.
+[Đ3-A2] {Staff/Admin có thể xem chi tiết đơn đặt phòng khi lựa chọn một khoảng thời gian trên lịch, theo dõi các phòng sắp có khách nhận, kiểm tra lịch sử sử dụng và phát hiện nguy cơ đặt trùng. Lịch đặt phòng sử dụng cùng nguồn dữ liệu với chức năng quản lý đặt phòng, đảm bảo thông tin hiển thị được cập nhật thống nhất khi đơn thay đổi trạng thái.}
 
 ### **3.12. Đề xuất phòng phù hợp**
 
@@ -339,11 +339,11 @@ Chức năng này sử dụng thuật toán lọc và xếp hạng dựa trên c
 
 ### **3.13. Quản lý đánh giá và phản hồi**
 
-Sau khi hoàn tất lưu trú, Customer có thể gửi đánh giá về trải nghiệm sử dụng dịch vụ của khách sạn. Nội dung đánh giá gồm số sao và nhận xét bằng văn bản.
+[Đ3-A3] {Sau khi hoàn tất lưu trú, Customer có thể gửi đánh giá về trải nghiệm sử dụng dịch vụ của khách sạn. Nội dung đánh giá gồm số sao và nhận xét bằng văn bản.}
 
-Mỗi lượt lưu trú chỉ được đánh giá một lần và chỉ được đánh giá khi đã hoàn tất. Customer có thể xem lại đánh giá của mình và phản hồi từ khách sạn. Staff/Admin được xem các đánh giá và có thể gửi phản hồi theo phạm vi quyền hạn. Admin có quyền quản lý, kiểm duyệt các đánh giá không phù hợp theo quy định của hệ thống.
+[Đ3-A3, Đ3-A4, Đ3-A5] {Mỗi lượt lưu trú chỉ được đánh giá một lần và chỉ được đánh giá khi đã hoàn tất. Customer có thể xem lại đánh giá của mình và phản hồi từ khách sạn. Staff/Admin được xem các đánh giá và có thể gửi phản hồi theo phạm vi quyền hạn. Admin có quyền quản lý, kiểm duyệt các đánh giá không phù hợp theo quy định của hệ thống.}
 
-Hệ thống có thể tổng hợp điểm đánh giá trung bình để hiển thị trên trang thông tin khách sạn hoặc loại phòng, hỗ trợ khách hàng tham khảo trước khi đặt phòng.
+[Đ3-A6] {Hệ thống có thể tổng hợp điểm đánh giá trung bình để hiển thị trên trang thông tin khách sạn hoặc loại phòng, hỗ trợ khách hàng tham khảo trước khi đặt phòng.}
 
 ### **3.14. Tìm kiếm thông tin**
 
@@ -356,7 +356,7 @@ Hệ thống hỗ trợ tìm kiếm theo các tiêu chí:
 * **Phiếu thuê:** Mã phiếu, khách hàng, phòng, trạng thái lưu trú.  
 * **Dịch vụ:** Mã dịch vụ, tên dịch vụ, trạng thái kinh doanh.  
 * **Hóa đơn và thanh toán:** Mã hóa đơn, khách hàng, trạng thái thanh toán, thời gian giao dịch.  
-* **Đánh giá:** Khách hàng, số sao, nội dung và thời gian đánh giá.  
+* **Đánh giá:** [Đ3-A4] {Khách hàng, số sao, nội dung và thời gian đánh giá.}  
 * **Tài khoản:** [Đ1-B1] {Tên đăng nhập, vai trò.}  
 * **Khách hàng thân thiết:** Mã khách hàng, hạng thành viên, điểm tích lũy.
 
@@ -406,7 +406,7 @@ Sau khi khách hàng hoàn tất trả phòng và thanh toán đầy đủ, hệ
 
 Khi đơn đặt phòng thay đổi trạng thái, phát sinh yêu cầu đặt cọc, hủy phòng hoặc thay đổi hạng thành viên, hệ thống tạo thông báo tương ứng cho Customer. Thông báo được hiển thị trên website và lưu lại để khách hàng có thể xem sau.
 
-Sau khi hoàn tất lưu trú, Customer được phép gửi đánh giá về trải nghiệm. Hệ thống kiểm tra lượt lưu trú đã hoàn tất và chưa được đánh giá trước đó. Staff/Admin có thể xem và phản hồi đánh giá theo quyền hạn.
+[Đ3-A3, Đ3-A4] {Sau khi hoàn tất lưu trú, Customer được phép gửi đánh giá về trải nghiệm. Hệ thống kiểm tra lượt lưu trú đã hoàn tất và chưa được đánh giá trước đó. Staff/Admin có thể xem và phản hồi đánh giá theo quyền hạn.}
 
 ## **5\. PHÂN TÍCH CÁC CHỨC NĂNG CRUD VÀ SEARCH**
 

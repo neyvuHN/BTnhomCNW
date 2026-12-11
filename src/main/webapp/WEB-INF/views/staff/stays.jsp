@@ -21,6 +21,10 @@
 <style>
 .checkin-card .form-group label { display: block; margin-bottom: 4px; font-weight: 500; }
 .checkin-card .form-control { width: 100%; max-width: 100%; box-sizing: border-box; }
+.stays-layout-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 1240px) {
+    .stays-layout-grid { grid-template-columns: 1fr; }
+}
 </style>
 
 <div class="admin-page-header" style="margin-bottom:20px;">
@@ -43,8 +47,8 @@
     </div>
 <% } %>
 
-<div style="display:grid; grid-template-columns: 360px 1fr; gap:24px; align-items:start;">
-    <div class="card checkin-card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden;">
+<div class="stays-layout-grid">
+    <div class="card checkin-card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); min-width:0;">
         <h3 style="margin-top:0;">Nhận phòng (Check-in)</h3>
         <form method="post" action="<%= ctx %>/staff/stays">
             <input type="hidden" name="action" value="checkin"/>
@@ -120,10 +124,10 @@
         </form>
     </div>
 
-    <div class="card checkin-card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden;">
-        <form method="get" action="<%= ctx %>/staff/stays" style="display:flex; gap:10px; margin-bottom:16px;">
+    <div class="card checkin-card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); min-width:0;">
+        <form method="get" action="<%= ctx %>/staff/stays" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
             <input type="text" name="keyword" class="form-control" placeholder="Tìm theo mã phiếu, tên khách, số phòng..."
-                   value="<%= keyword %>" style="flex:1;"/>
+                   value="<%= keyword %>" style="flex:1; min-width:180px;"/>
             <select name="status" class="form-control" style="width:180px;">
                 <option value="all" <%= "all".equals(status) ? "selected" : "" %>>Tất cả trạng thái</option>
                 <option value="CheckedIn" <%= "CheckedIn".equals(status) ? "selected" : "" %>>Đang ở (CheckedIn)</option>
@@ -132,6 +136,7 @@
             <button type="submit" class="btn btn-primary">Tìm kiếm</button>
         </form>
 
+        <div class="table-wrap">
         <table class="table" style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr style="border-bottom:2px solid #eee; text-align:left;">
@@ -159,15 +164,45 @@
                                 <%= s.getStatus() %>
                             </span>
                         </td>
-                        <td style="padding:10px;">
-                            <% if (inv != null) { %>
-                                <div><strong><%= inv.getInvoiceCode() %></strong> - <span class="badge"><%= inv.getPaymentStatus() %></span></div>
-                                <small>
-                                    Phải trả: <%= nf.format(inv.getFinalPayable()) %> ₫ |
-                                    Đã trả: <%= nf.format(inv.getPaidAmount()) %> ₫
-                                </small>
-                            <% } else { %>
-                                <small style="color:#888;">Chưa xuất hóa đơn</small>
+                        <td style="padding:10px; min-width: 220px;">
+                            <% if (inv != null) {
+                                double invRem = Math.max(0.0, inv.getFinalPayable() - inv.getPaidAmount());
+                                double shownDep = inv.getDepositDeducted() > 0 ? inv.getDepositDeducted() : s.getPaidDeposit();
+                                String paySt = inv.getPaymentStatus();
+                                String payBadgeCls = "Paid".equals(paySt) ? "badge-success" : ("PartiallyPaid".equals(paySt) ? "badge-warning" : "badge-danger");
+                                String payLabel = "Paid".equals(paySt) ? "Đã đóng đủ" : ("PartiallyPaid".equals(paySt) ? "Đóng 1 phần" : "Chưa đóng");
+                            %>
+                                <div>
+                                    <strong><%= inv.getInvoiceCode() %></strong>
+                                    <span class='badge <%= payBadgeCls %>'><%= payLabel %> (<%= paySt %>)</span>
+                                </div>
+                                <div style="font-size:12px; color:#555; margin-top:4px; line-height:1.5;">
+                                    <div>Tổng tiền: <strong><%= nf.format(inv.getTotalAmount()) %> ₫</strong></div>
+                                    <div>
+                                        Cọc đã đóng: <strong><%= nf.format(shownDep) %> ₫</strong>
+                                        <%= inv.getDepositDeducted() > 0 ? " (đã trừ)" : (s.getPaidDeposit() > 0 ? " (chưa trừ vào HĐ)" : "") %>
+                                    </div>
+                                    <div>Đã thanh toán thêm: <strong><%= nf.format(inv.getPaidAmount()) %> ₫</strong></div>
+                                    <div>
+                                        Còn lại cần đóng:
+                                        <strong style='color:<%= invRem <= 0.01 ? "#1f4e37" : "#9e2a2b" %>;'>
+                                            <%= nf.format(invRem) %> ₫
+                                        </strong>
+                                    </div>
+                                </div>
+                            <% } else {
+                                double estRemain = Math.max(0.0, s.getBookingEstimatedTotal() - s.getPaidDeposit());
+                            %>
+                                <div><span class="badge badge-warning">Chờ xuất hóa đơn</span></div>
+                                <div style="font-size:12px; color:#555; margin-top:4px; line-height:1.5;">
+                                    <% if (s.getBookingId() != null) { %>
+                                        <div>Tổng dự kiến: <strong><%= nf.format(s.getBookingEstimatedTotal()) %> ₫</strong></div>
+                                        <div>Cọc đã đóng: <strong><%= nf.format(s.getPaidDeposit()) %> ₫</strong> / <%= nf.format(s.getRequiredDeposit()) %> ₫</div>
+                                        <div>Còn lại (ước tính): <strong><%= nf.format(estRemain) %> ₫</strong></div>
+                                    <% } else { %>
+                                        <div>Khách vãng lai (Walk-in) · Cọc: <strong>0 ₫</strong></div>
+                                    <% } %>
+                                </div>
                             <% } %>
                         </td>
                         <td style="padding:10px; text-align:right;">
@@ -240,6 +275,7 @@
                 <% } %>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 

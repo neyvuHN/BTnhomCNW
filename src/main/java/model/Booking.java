@@ -32,6 +32,12 @@ public class Booking {
     private String customerPhone;
     private String roomTypeName;
     private String assignedRooms;
+    private String invoiceCode;
+    private double invoiceTotalAmount;
+    private double invoiceDepositDeducted;
+    private double invoiceFinalPayable;
+    private double invoicePaidAmount;
+    private String invoicePaymentStatus;
 
     public Booking() {}
 
@@ -112,4 +118,22 @@ public class Booking {
 
     public String getAssignedRooms() { return assignedRooms; }
     public void setAssignedRooms(String assignedRooms) { this.assignedRooms = assignedRooms; }
+
+    public String getInvoiceCode() { return invoiceCode; }
+    public void setInvoiceCode(String invoiceCode) { this.invoiceCode = invoiceCode; }
+
+    public double getInvoiceTotalAmount() { return invoiceTotalAmount; }
+    public void setInvoiceTotalAmount(double invoiceTotalAmount) { this.invoiceTotalAmount = invoiceTotalAmount; }
+
+    public double getInvoiceDepositDeducted() { return invoiceDepositDeducted; }
+    public void setInvoiceDepositDeducted(double invoiceDepositDeducted) { this.invoiceDepositDeducted = invoiceDepositDeducted; }
+
+    public double getInvoiceFinalPayable() { return invoiceFinalPayable; }
+    public void setInvoiceFinalPayable(double invoiceFinalPayable) { this.invoiceFinalPayable = invoiceFinalPayable; }
+
+    public double getInvoicePaidAmount() { return invoicePaidAmount; }
+    public void setInvoicePaidAmount(double invoicePaidAmount) { this.invoicePaidAmount = invoicePaidAmount; }
+
+    public String getInvoicePaymentStatus() { return invoicePaymentStatus; }
+    public void setInvoicePaymentStatus(String invoicePaymentStatus) { this.invoicePaymentStatus = invoicePaymentStatus; }
 }

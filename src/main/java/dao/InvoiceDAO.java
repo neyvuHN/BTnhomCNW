@@ -155,14 +155,43 @@ public class InvoiceDAO {
                 }
             }
 
+            double depositDeducted = 0.0;
+            if (stay.getBookingId() != null) {
+                double paidDeposit = 0.0;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT paid_deposit FROM bookings WHERE booking_id = ?")) {
+                    ps.setInt(1, stay.getBookingId());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            paidDeposit = rs.getDouble("paid_deposit");
+                        }
+                    }
+                }
+                double alreadyDeducted = 0.0;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT COALESCE(SUM(deposit_deducted), 0) FROM invoices WHERE booking_id = ?")) {
+                    ps.setInt(1, stay.getBookingId());
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            alreadyDeducted = rs.getDouble(1);
+                        }
+                    }
+                }
+                depositDeducted = Math.max(0.0, paidDeposit - alreadyDeducted);
+            }
+
             double totalAmount = roomCharge + serviceCharge + upgradeCharge + surcharge;
-            double finalPayable = Math.max(0.0, totalAmount);
+            depositDeducted = Math.min(totalAmount, depositDeducted);
+            double finalPayable = Math.max(0.0, totalAmount - depositDeducted);
+            String paymentStatus = (finalPayable <= 0.01)
+                    ? AppConstants.PAYMENT_STATUS_PAID
+                    : AppConstants.PAYMENT_STATUS_UNPAID;
             String invoiceCode = "INV" + System.currentTimeMillis() % 100000000L;
 
             String sql = "INSERT INTO invoices (invoice_code, stay_id, booking_id, customer_id, "
-                    + "room_charge, service_charge, upgrade_charge, surcharge, total_amount, "
+                    + "room_charge, service_charge, upgrade_charge, surcharge, deposit_deducted, total_amount, "
                     + "final_payable, paid_amount, payment_status, created_by, notes) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)";
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setString(1, invoiceCode);
                 ps.setInt(2, stay.getStayId());
@@ -176,15 +205,16 @@ public class InvoiceDAO {
                 ps.setDouble(6, serviceCharge);
                 ps.setDouble(7, upgradeCharge);
                 ps.setDouble(8, surcharge);
-                ps.setDouble(9, totalAmount);
-                ps.setDouble(10, finalPayable);
-                ps.setString(11, AppConstants.PAYMENT_STATUS_UNPAID);
+                ps.setDouble(9, depositDeducted);
+                ps.setDouble(10, totalAmount);
+                ps.setDouble(11, finalPayable);
+                ps.setString(12, paymentStatus);
                 if (staffUserId != null) {
-                    ps.setInt(12, staffUserId);
+                    ps.setInt(13, staffUserId);
                 } else {
-                    ps.setNull(12, Types.INTEGER);
+                    ps.setNull(13, Types.INTEGER);
                 }
-                ps.setString(13, notes);
+                ps.setString(14, notes);
                 ps.executeUpdate();
 
                 try (ResultSet keys = ps.getGeneratedKeys()) {

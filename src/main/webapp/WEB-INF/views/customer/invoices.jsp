@@ -27,7 +27,8 @@
                     <th style="padding:10px;">Mã hóa đơn</th>
                     <th style="padding:10px;">Phòng</th>
                     <th style="padding:10px;">Tiền phòng</th>
-                    <th style="padding:10px;">Dịch vụ & Phụ thu</th>
+                    <th style="padding:10px;">Dịch vụ, Nâng cấp &amp; Phụ thu</th>
+                    <th style="padding:10px;">Cọc đã trừ</th>
                     <th style="padding:10px;">Tổng phải trả</th>
                     <th style="padding:10px;">Đã thanh toán</th>
                     <th style="padding:10px;">Trạng thái</th>
@@ -42,7 +43,19 @@
                         <td style="padding:10px; font-weight:600;"><%= inv.getInvoiceCode() %></td>
                         <td style="padding:10px;"><%= inv.getRoomNumber() != null ? inv.getRoomNumber() : "-" %></td>
                         <td style="padding:10px;"><%= nf.format(inv.getRoomCharge()) %> ₫</td>
-                        <td style="padding:10px;"><%= nf.format(inv.getServiceCharge() + inv.getSurcharge()) %> ₫</td>
+                        <td style="padding:10px;">
+                            <div><%= nf.format(inv.getServiceCharge() + inv.getUpgradeCharge() + inv.getSurcharge()) %> ₫</div>
+                            <% if (inv.getUpgradeCharge() > 0 || inv.getSurcharge() > 0) { %>
+                                <small style="color:#777;">
+                                    <%= inv.getServiceCharge() > 0 ? ("DV: " + nf.format(inv.getServiceCharge()) + "₫ ") : "" %>
+                                    <%= inv.getUpgradeCharge() > 0 ? ("Nâng cấp: " + nf.format(inv.getUpgradeCharge()) + "₫ ") : "" %>
+                                    <%= inv.getSurcharge() > 0 ? ("Phụ thu: " + nf.format(inv.getSurcharge()) + "₫") : "" %>
+                                </small>
+                            <% } %>
+                        </td>
+                        <td style="padding:10px; color:#1f4e37;">
+                            <%= inv.getDepositDeducted() > 0 ? ("-" + nf.format(inv.getDepositDeducted()) + " ₫") : "0 ₫" %>
+                        </td>
                         <td style="padding:10px; font-weight:600;"><%= nf.format(inv.getFinalPayable()) %> ₫</td>
                         <td style="padding:10px;"><%= nf.format(inv.getPaidAmount()) %> ₫</td>
                         <td style="padding:10px;">
@@ -52,7 +65,7 @@
                 <%     }
                    } else { %>
                     <tr>
-                        <td colspan="7" style="padding:24px; text-align:center; color:#888;">
+                        <td colspan="8" style="padding:24px; text-align:center; color:#888;">
                             Bạn chưa có hóa đơn nào.
                         </td>
                     </tr>
@@ -62,8 +75,9 @@
         </div>
     </div>
 
-    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-top:24px;">
+    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-top:24px; min-width:0;">
         <h3 style="margin-top:0;">Dịch vụ phát sinh đã sử dụng</h3>
+        <div class="table-wrap">
         <table class="table" style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr style="border-bottom:2px solid #eee; text-align:left;">
@@ -96,6 +110,7 @@
                 <% } %>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 

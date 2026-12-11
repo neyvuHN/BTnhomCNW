@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, java.time.LocalDate, model.RoomType, model.User, utils.AuthUtils" %>
+<%@ page import="java.util.List, java.util.Locale, java.time.LocalDate, dao.ReviewDAO, model.Review, model.RoomType, model.User, utils.AuthUtils, utils.ValidationUtils" %>
 <jsp:include page="/WEB-INF/views/common/customer-header.jsp" />
 
 <%
@@ -8,6 +8,8 @@
     boolean isCustomer = AuthUtils.isCustomer(loginUser);
 
     List<RoomType> roomTypes = (List<RoomType>) request.getAttribute("roomTypes");
+    List<Review> recentReviews = (List<Review>) request.getAttribute("recentReviews");
+    ReviewDAO.ReviewStats reviewStats = (ReviewDAO.ReviewStats) request.getAttribute("reviewStats");
     Integer totalRoomsObj = (Integer) request.getAttribute("totalRooms");
     int totalRooms = (totalRoomsObj != null && totalRoomsObj > 0) ? totalRoomsObj : 9;
     int totalTypes = (roomTypes != null && !roomTypes.isEmpty()) ? roomTypes.size() : 4;
@@ -128,6 +130,14 @@
                     <div>
                         <div class="card-meta"><%= rt.getTypeCode() %> · Sức chứa tiêu chuẩn <%= rt.getStandardCapacity() %> khách</div>
                         <h3><%= rt.getTypeName() %></h3>
+                        <div style="font-size: 12.5px; margin-bottom: 6px;">
+                            <% if (rt.getReviewCount() > 0) { %>
+                                <span style="color: #C98A1A; font-weight: 700;">&#9733; <%= String.format(Locale.US, "%.1f", rt.getAverageRating()) %></span>
+                                <span style="color: var(--text-muted);">(<%= rt.getReviewCount() %> đánh giá)</span>
+                            <% } else { %>
+                                <span style="color: var(--text-muted);">Chưa có đánh giá</span>
+                            <% } %>
+                        </div>
                         <p><%= rt.getDescription() != null ? rt.getDescription() : "" %></p>
                         <% if (rt.getAmenities() != null && !rt.getAmenities().isEmpty()) { %>
                             <p style="font-size: 12px; color: var(--text-muted);">Tiện nghi: <%= rt.getAmenities() %></p>
@@ -187,5 +197,43 @@
         </div>
     </div>
 </section>
+
+<% if (recentReviews != null && !recentReviews.isEmpty()) { %>
+<section class="section-block" style="padding-top: 12px;">
+    <div class="section-header">
+        <div>
+            <div class="eyebrow">TRẢI NGHIỆM KHÁCH LƯU TRÚ</div>
+            <h2>
+                Đánh giá từ khách hàng
+                <% if (reviewStats != null && reviewStats.getTotalVisible() > 0) { %>
+                    <span style="font-size: 16px; color: #C98A1A; margin-left: 8px;">&#9733; <%= String.format(Locale.US, "%.1f", reviewStats.getAverageRating()) %>/5 (<%= reviewStats.getTotalVisible() %> đánh giá)</span>
+                <% } %>
+            </h2>
+        </div>
+        <a class="btn btn-outline btn-sm" href="<%= ctx %>/rooms">Xem phòng &amp; đánh giá &rarr;</a>
+    </div>
+    <div class="grid-cards">
+        <% for (Review rv : recentReviews) { %>
+            <div class="card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span class="card-meta" style="margin-bottom: 0;"><%= ValidationUtils.esc(rv.getRoomTypeName()) %></span>
+                        <span style="color: #C98A1A; font-weight: 700; font-size: 13px;">
+                            <% for (int s = 1; s <= 5; s++) { %><%= s <= rv.getRating() ? "&#9733;" : "&#9734;" %><% } %>
+                        </span>
+                    </div>
+                    <h3 style="font-size: 17px;"><%= ValidationUtils.esc(rv.getCustomerName()) %></h3>
+                    <p style="font-style: italic;">"<%= ValidationUtils.esc(rv.getComment()) %>"</p>
+                    <% if (rv.getStaffReply() != null && !rv.getStaffReply().trim().isEmpty()) { %>
+                        <div style="margin-top: 8px; padding: 8px 10px; background: var(--bg-warm-tint); border-left: 3px solid var(--accent-primary); font-size: 12px; color: var(--text-secondary);">
+                            <strong>Aurore phản hồi:</strong> <%= ValidationUtils.esc(rv.getStaffReply()) %>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</section>
+<% } %>
 
 <jsp:include page="/WEB-INF/views/common/customer-footer.jsp" />
