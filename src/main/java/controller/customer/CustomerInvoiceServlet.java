@@ -1,0 +1,41 @@
+package controller.customer;
+
+import java.io.IOException;
+import java.util.List;
+
+import dao.InvoiceDAO;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import model.Invoice;
+import utils.AuthUtils;
+
+/**
+ * Controller xem danh sach hoa don cua khach hang (/customer/invoices).
+ */
+@WebServlet("/customer/invoices")
+public class CustomerInvoiceServlet extends HttpServlet {
+
+    private final InvoiceDAO invoiceDAO = new InvoiceDAO();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        Integer customerId = AuthUtils.getSessionCustomerId(req);
+        if (customerId == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
+        try {
+            List<Invoice> invoices = invoiceDAO.findByCustomerId(customerId);
+            req.setAttribute("invoices", invoices);
+        } catch (Exception e) {
+            req.setAttribute("error", "Không thể tải danh sách hóa đơn: " + e.getMessage());
+        }
+
+        req.getRequestDispatcher("/WEB-INF/views/customer/invoices.jsp").forward(req, resp);
+    }
+}
