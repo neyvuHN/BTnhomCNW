@@ -1,8 +1,9 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, java.text.NumberFormat, java.util.Locale, model.Invoice" %>
+<%@ page import="java.util.List, java.text.NumberFormat, java.util.Locale, model.Invoice, model.StayService" %>
 <%
     request.setAttribute("pageTitle", "Hóa đơn của tôi");
     List<Invoice> invoices = (List<Invoice>) request.getAttribute("invoices");
+    List<StayService> stayServices = (List<StayService>) request.getAttribute("stayServices");
     String error = (String) request.getAttribute("error");
     NumberFormat nf = NumberFormat.getInstance(new Locale("vi", "VN"));
 %>
@@ -59,6 +60,42 @@
             </tbody>
         </table>
         </div>
+    </div>
+
+    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); margin-top:24px;">
+        <h3 style="margin-top:0;">Dịch vụ phát sinh đã sử dụng</h3>
+        <table class="table" style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="border-bottom:2px solid #eee; text-align:left;">
+                    <th style="padding:10px;">Mã DV</th>
+                    <th style="padding:10px;">Tên dịch vụ</th>
+                    <th style="padding:10px;">Số lượng</th>
+                    <th style="padding:10px;">Đơn giá</th>
+                    <th style="padding:10px;">Thành tiền</th>
+                    <th style="padding:10px;">Thời gian</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (stayServices != null && !stayServices.isEmpty()) {
+                       for (StayService ss : stayServices) { %>
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="padding:10px; font-weight:600;"><%= ss.getServiceCode() %></td>
+                        <td style="padding:10px;"><%= ss.getServiceName() %></td>
+                        <td style="padding:10px;"><%= ss.getQuantity() %></td>
+                        <td style="padding:10px;"><%= nf.format(ss.getUnitPrice()) %> ₫</td>
+                        <td style="padding:10px; font-weight:600;"><%= nf.format(ss.getTotalPrice()) %> ₫</td>
+                        <td style="padding:10px;"><%= ss.getUsedAt() %></td>
+                    </tr>
+                <%     }
+                   } else { %>
+                    <tr>
+                        <td colspan="6" style="padding:20px; text-align:center; color:#888;">
+                            Chưa có dịch vụ phát sinh nào.
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
     </div>
 </div>
 

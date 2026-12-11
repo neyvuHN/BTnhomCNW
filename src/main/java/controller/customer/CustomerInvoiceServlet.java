@@ -4,12 +4,14 @@ import java.io.IOException;
 import java.util.List;
 
 import dao.InvoiceDAO;
+import dao.StayServiceDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Invoice;
+import model.StayService;
 import utils.AuthUtils;
 
 /**
@@ -19,6 +21,7 @@ import utils.AuthUtils;
 public class CustomerInvoiceServlet extends HttpServlet {
 
     private final InvoiceDAO invoiceDAO = new InvoiceDAO();
+    private final StayServiceDAO stayServiceDAO = new StayServiceDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -31,7 +34,9 @@ public class CustomerInvoiceServlet extends HttpServlet {
 
         try {
             List<Invoice> invoices = invoiceDAO.findByCustomerId(customerId);
+            List<StayService> stayServices = stayServiceDAO.findByCustomerId(customerId);
             req.setAttribute("invoices", invoices);
+            req.setAttribute("stayServices", stayServices);
         } catch (Exception e) {
             req.setAttribute("error", "Không thể tải danh sách hóa đơn: " + e.getMessage());
         }

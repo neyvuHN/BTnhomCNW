@@ -144,6 +144,17 @@ public class InvoiceDAO {
                 }
             }
 
+            // Cong tong chenh lech nang cap phong neu co trong room_upgrades
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT COALESCE(SUM(price_difference), 0) FROM room_upgrades WHERE stay_id = ?")) {
+                ps.setInt(1, stay.getStayId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        upgradeCharge = rs.getDouble(1);
+                    }
+                }
+            }
+
             double totalAmount = roomCharge + serviceCharge + upgradeCharge + surcharge;
             double finalPayable = Math.max(0.0, totalAmount);
             String invoiceCode = "INV" + System.currentTimeMillis() % 100000000L;

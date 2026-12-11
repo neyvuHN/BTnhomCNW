@@ -42,13 +42,13 @@ Hệ thống gồm bốn nhóm người dùng với quyền hạn khác nhau:
 Customer là khách hàng đã đăng ký và đăng nhập tài khoản, được phép sử dụng các chức năng dành cho khách hàng:
 
 * **Quản lý tài khoản cá nhân:** [Đ1-A4, Đ1-A5] {Xem và cập nhật họ tên, email, số điện thoại, mật khẩu và thông tin cá nhân.}  
-* **Tra cứu và đề xuất phòng:** [Đ2-A6] {Xem danh sách, chi tiết phòng và tìm kiếm phòng theo loại, sức chứa, giá, tiện nghi và thời gian lưu trú. Hệ thống có thể đề xuất các loại phòng phù hợp dựa trên nhu cầu và ngân sách.}  
+* **Tra cứu và đề xuất phòng:** Xem danh sách, chi tiết phòng và tìm kiếm phòng theo loại, sức chứa, giá, tiện nghi và thời gian lưu trú. Hệ thống có thể đề xuất các loại phòng phù hợp dựa trên nhu cầu và ngân sách.  
 * **Đặt phòng trực tuyến:** [Đ1-E1] {Lựa chọn loại phòng, nhập ngày nhận – trả phòng, số lượng phòng, số lượng khách và gửi yêu cầu đặt phòng; theo dõi trạng thái xác nhận của đơn.}  
-* **Quản lý đặt phòng:** [Đ2-A2, Đ2-A3] {Xem lịch sử đặt phòng, chi tiết đơn, thực hiện đặt cọc và hủy đặt phòng theo chính sách của khách sạn.}  
-* **Quản lý thanh toán:** [Đ2-A2, Đ2-A3] {Xem hóa đơn, thông tin tiền cọc, các khoản thanh toán, hoàn tiền và lịch sử giao dịch.}  
-* **Quản lý dịch vụ phát sinh:** Xem danh sách dịch vụ đã sử dụng trong thời gian lưu trú và chi phí tương ứng.  
+* **Quản lý đặt phòng:** Xem lịch sử đặt phòng, chi tiết đơn, thực hiện đặt cọc và hủy đặt phòng theo chính sách của khách sạn.  
+* **Quản lý thanh toán:** Xem hóa đơn, thông tin tiền cọc, các khoản thanh toán, hoàn tiền và lịch sử giao dịch.  
+* [Đ2-B1] {**Quản lý dịch vụ phát sinh:** Xem danh sách dịch vụ đã sử dụng trong thời gian lưu trú và chi phí tương ứng.}  
 * **Chương trình khách hàng thân thiết:** Theo dõi điểm tích lũy, hạng thành viên, ưu đãi hiện tại và sử dụng điểm để giảm giá theo quy định.  
-* **Thông báo:** [Đ2-A1] {Nhận thông báo về trạng thái đơn đặt phòng, thời hạn thanh toán tiền cọc, lịch nhận phòng và các thông tin liên quan.}  
+* **Thông báo:** Nhận thông báo về trạng thái đơn đặt phòng, thời hạn thanh toán tiền cọc, lịch nhận phòng và các thông tin liên quan.  
 * **Đánh giá dịch vụ:** Gửi đánh giá sau khi hoàn tất lưu trú; xem phản hồi từ khách sạn.
 
 [Đ1-E5] {Customer chỉ được xem và quản lý thông tin, đơn đặt phòng, hóa đơn, giao dịch và đánh giá thuộc tài khoản của mình; không được truy cập các chức năng quản lý nội bộ.}
@@ -61,7 +61,7 @@ Staff là nhân viên lễ tân hoặc nhân viên quản lý khách sạn, có 
 * **Tra cứu phòng và loại phòng:** [Đ1-D2] {Xem danh sách, chi tiết và tìm kiếm phòng, loại phòng; cập nhật tình trạng phòng như Trống, Đang thuê, Đang dọn dẹp và Bảo trì theo tình hình thực tế.} [Đ1-D1] {Staff không được thêm, sửa hoặc xóa thông tin cơ bản của phòng và loại phòng.} [Đ1-C4] {Trạng thái Đang thuê được hệ thống cập nhật thông qua nghiệp vụ nhận phòng.}  
 * **Quản lý khách hàng:** [Đ1-D3] {Xem, tìm kiếm, thêm và cập nhật thông tin khách hàng; tạo hồ sơ khách hàng cho khách đến trực tiếp tại quầy.}  
 * **Quản lý đặt phòng:** [Đ1-E6] {Xem và tìm kiếm các đơn đặt phòng trực tuyến; kiểm tra thông tin, tình trạng phòng và xác nhận hoặc từ chối đơn.} [Đ1-E9] {Có thể tạo đơn đặt phòng thay cho khách đến trực tiếp tại quầy.}  
-* **Quản lý tiền cọc và hủy phòng:** [Đ2-A2, Đ2-A3, Đ2-A4] {Ghi nhận, kiểm tra tiền cọc; xử lý yêu cầu hủy, hoàn tiền hoặc khấu trừ tiền cọc theo chính sách của khách sạn; xử lý các trường hợp khách không đến nhận phòng.}  
+* **Quản lý tiền cọc và hủy phòng:** Ghi nhận, kiểm tra tiền cọc; xử lý yêu cầu hủy, hoàn tiền hoặc khấu trừ tiền cọc theo chính sách của khách sạn; xử lý các trường hợp khách không đến nhận phòng.  
 * **Quản lý thuê phòng:** Thực hiện thủ tục nhận phòng, phân công phòng thực tế, lập phiếu thuê/lưu trú và ghi nhận thông tin khách, phòng, thời gian lưu trú.  
 * **Quản lý trả phòng và thanh toán:** Theo dõi các lượt lưu trú đang hoạt động, xác nhận trả phòng, tính tiền, lập hóa đơn và ghi nhận các khoản thanh toán.  
 * **Quản lý vệ sinh và bảo trì:** Tiếp nhận công việc dọn dẹp sau khi khách trả phòng, cập nhật trạng thái vệ sinh, ghi nhận sự cố và chuyển phòng sang trạng thái Bảo trì khi cần thiết.  
@@ -144,13 +144,13 @@ Ghi nhận yêu cầu đặt phòng thông qua đơn đặt phòng, gồm: mã �
 
 **Quy trình đặt phòng trực tuyến:**
 
-[Đ1-E1] {Customer nhập ngày nhận phòng, ngày trả phòng, số lượng khách, số lượng phòng và ngân sách dự kiến. Hệ thống kiểm tra khả năng đáp ứng dựa trên số lượng phòng thực tế còn khả dụng theo từng loại phòng trong khoảng thời gian yêu cầu. Kết quả tìm kiếm hiển thị các loại phòng phù hợp cùng thông tin giá thuê, sức chứa, tiện nghi và số lượng phòng còn có thể đặt.} [Đ2-A6] {Hệ thống có thể sắp xếp kết quả theo mức độ phù hợp với nhu cầu, sức chứa và ngân sách của khách.}
+[Đ1-E1] {Customer nhập ngày nhận phòng, ngày trả phòng, số lượng khách, số lượng phòng và ngân sách dự kiến. Hệ thống kiểm tra khả năng đáp ứng dựa trên số lượng phòng thực tế còn khả dụng theo từng loại phòng trong khoảng thời gian yêu cầu. Kết quả tìm kiếm hiển thị các loại phòng phù hợp cùng thông tin giá thuê, sức chứa, tiện nghi và số lượng phòng còn có thể đặt.} Hệ thống có thể sắp xếp kết quả theo mức độ phù hợp với nhu cầu, sức chứa và ngân sách của khách.
 
 [Đ1-E2] {Customer lựa chọn loại phòng, số lượng phòng cần đặt và nhập thông tin cá nhân, thông tin người lưu trú. Trước khi ghi nhận đơn, hệ thống kiểm tra lại khả năng đáp ứng để đảm bảo số lượng phòng vẫn còn đủ.}
 
-[Đ1-E2, Đ1-E4, Đ1-E7, Đ1-E8, Đ2-A5] {Nếu đáp ứng đủ điều kiện, hệ thống tạo đơn đặt phòng với trạng thái **Chờ xác nhận (Pending)** và tạm giữ số lượng phòng tương ứng trong **15 phút**. Trong thời gian này, Customer cần hoàn tất bước gửi yêu cầu và thực hiện đặt cọc theo hướng dẫn của khách sạn nếu đơn được chấp nhận. Staff/Admin tiếp nhận, kiểm tra thông tin và xác nhận hoặc từ chối đơn. Nếu hết thời hạn giữ chỗ mà đơn chưa được xác nhận hoặc không đáp ứng điều kiện đặt cọc, hệ thống tự động chuyển đơn sang trạng thái hết hiệu lực và giải phóng số lượng phòng đã giữ.}
+[Đ1-E2, Đ1-E4, Đ1-E7, Đ1-E8] {Nếu đáp ứng đủ điều kiện, hệ thống tạo đơn đặt phòng với trạng thái **Chờ xác nhận (Pending)** và tạm giữ số lượng phòng tương ứng trong **15 phút**. Trong thời gian này, Customer cần hoàn tất bước gửi yêu cầu và thực hiện đặt cọc theo hướng dẫn của khách sạn nếu đơn được chấp nhận. Staff/Admin tiếp nhận, kiểm tra thông tin và xác nhận hoặc từ chối đơn. Nếu hết thời hạn giữ chỗ mà đơn chưa được xác nhận hoặc không đáp ứng điều kiện đặt cọc, hệ thống tự động chuyển đơn sang trạng thái hết hiệu lực và giải phóng số lượng phòng đã giữ.}
 
-[Đ2-A2, Đ2-A3] {Sau khi đơn được xác nhận, Customer thực hiện đặt cọc theo chính sách của khách sạn. Đơn chỉ được xem là hoàn tất điều kiện giữ chỗ khi tiền cọc được ghi nhận hợp lệ. Customer có thể theo dõi trạng thái đơn, thông tin đặt cọc, thời hạn thanh toán và thực hiện yêu cầu hủy theo chính sách của khách sạn.}
+Sau khi đơn được xác nhận, Customer thực hiện đặt cọc theo chính sách của khách sạn. Đơn chỉ được xem là hoàn tất điều kiện giữ chỗ khi tiền cọc được ghi nhận hợp lệ. Customer có thể theo dõi trạng thái đơn, thông tin đặt cọc, thời hạn thanh toán và thực hiện yêu cầu hủy theo chính sách của khách sạn.
 
 **Quy trình đặt phòng tại quầy:**
 
@@ -160,26 +160,26 @@ Ghi nhận yêu cầu đặt phòng thông qua đơn đặt phòng, gồm: mã �
 
 **Quy trình đặt cọc:**
 
-[Đ1-E1] {Khách sạn áp dụng mức đặt cọc mặc định là **20% tổng tiền phòng dự kiến** để đảm bảo việc giữ chỗ.} [Đ2-A2] {Khi đơn được xác nhận, hệ thống tính số tiền cọc cần thanh toán và ghi nhận thời hạn thanh toán. Customer có thể thanh toán bằng phương thức được khách sạn hỗ trợ; Staff/Admin kiểm tra và xác nhận giao dịch trước khi ghi nhận tiền cọc thành công.}
+[Đ1-E1] {Khách sạn áp dụng mức đặt cọc mặc định là **20% tổng tiền phòng dự kiến** để đảm bảo việc giữ chỗ.} Khi đơn được xác nhận, hệ thống tính số tiền cọc cần thanh toán và ghi nhận thời hạn thanh toán. Customer có thể thanh toán bằng phương thức được khách sạn hỗ trợ; Staff/Admin kiểm tra và xác nhận giao dịch trước khi ghi nhận tiền cọc thành công.
 
-[Đ2-A2] {Nếu khách không thanh toán tiền cọc trong thời hạn quy định, đơn có thể bị hủy theo chính sách của khách sạn và số lượng phòng được giải phóng. Đối với khách đặt phòng trực tiếp tại quầy, Staff/Admin có thể ghi nhận tiền cọc ngay tại thời điểm tạo đơn.}
+Nếu khách không thanh toán tiền cọc trong thời hạn quy định, đơn có thể bị hủy theo chính sách của khách sạn và số lượng phòng được giải phóng. Đối với khách đặt phòng trực tiếp tại quầy, Staff/Admin có thể ghi nhận tiền cọc ngay tại thời điểm tạo đơn.
 
-Tiền cọc được ghi nhận là một khoản thanh toán trước và được trừ vào tổng số tiền khách cần thanh toán khi trả phòng. [Đ2-A3, Đ2-A4] {Nếu phát sinh hủy phòng hoặc NoShow, khoản tiền cọc được xử lý theo chính sách tương ứng.}
+Tiền cọc được ghi nhận là một khoản thanh toán trước và được trừ vào tổng số tiền khách cần thanh toán khi trả phòng. Nếu phát sinh hủy phòng hoặc NoShow, khoản tiền cọc được xử lý theo chính sách tương ứng.
 
 **Chính sách hủy phòng và NoShow:**
 
-[Đ2-A3] {Customer có thể gửi yêu cầu hủy đơn trước thời điểm nhận phòng. Hệ thống căn cứ vào thời điểm hủy so với ngày nhận phòng để xác định mức hoàn tiền cọc:}
+Customer có thể gửi yêu cầu hủy đơn trước thời điểm nhận phòng. Hệ thống căn cứ vào thời điểm hủy so với ngày nhận phòng để xác định mức hoàn tiền cọc:
 
 | Thời điểm hủy | Chính sách hoàn tiền cọc |
 | ----- | ----- |
-| [Đ2-A3] {Trước ngày nhận phòng từ 3 ngày trở lên} | [Đ2-A3] {Hoàn 100% tiền cọc} |
-| [Đ2-A3] {Trước ngày nhận phòng từ 1–2 ngày} | [Đ2-A3] {Hoàn 50% tiền cọc} |
-| [Đ2-A3] {Trong ngày nhận phòng} | [Đ2-A3] {Không hoàn tiền cọc} |
-| [Đ2-A4] {Khách không đến nhận phòng (NoShow)} | [Đ2-A4] {Không hoàn tiền cọc, trừ trường hợp được Admin chấp thuận ngoại lệ} |
+| Trước ngày nhận phòng từ 3 ngày trở lên | Hoàn 100% tiền cọc |
+| Trước ngày nhận phòng từ 1–2 ngày | Hoàn 50% tiền cọc |
+| Trong ngày nhận phòng | Không hoàn tiền cọc |
+| Khách không đến nhận phòng (NoShow) | Không hoàn tiền cọc, trừ trường hợp được Admin chấp thuận ngoại lệ |
 
-[Đ2-A3] {Khi nhận yêu cầu hủy, hệ thống tính số tiền được hoàn và số tiền bị khấu trừ theo chính sách. Staff/Admin kiểm tra và xác nhận việc hoàn tiền hoặc ghi nhận khoản tiền bị khấu trừ. Sau khi xử lý hủy thành công, đơn chuyển sang trạng thái Cancelled và số lượng phòng được giải phóng.}
+Khi nhận yêu cầu hủy, hệ thống tính số tiền được hoàn và số tiền bị khấu trừ theo chính sách. Staff/Admin kiểm tra và xác nhận việc hoàn tiền hoặc ghi nhận khoản tiền bị khấu trừ. Sau khi xử lý hủy thành công, đơn chuyển sang trạng thái Cancelled và số lượng phòng được giải phóng.
 
-[Đ2-A4] {Đối với trường hợp khách không đến nhận phòng trong ngày dự kiến, Staff/Admin xác nhận NoShow sau thời hạn chờ nhận phòng do khách sạn quy định. Hệ thống xử lý tiền cọc theo chính sách NoShow và giải phóng số lượng phòng tương ứng.}
+Đối với trường hợp khách không đến nhận phòng trong ngày dự kiến, Staff/Admin xác nhận NoShow sau thời hạn chờ nhận phòng do khách sạn quy định. Hệ thống xử lý tiền cọc theo chính sách NoShow và giải phóng số lượng phòng tương ứng.
 
 **Quy trình nhận phòng và trả phòng:**
 
@@ -192,11 +192,11 @@ Khi khách trả phòng, Staff/Admin ghi nhận ngày trả phòng thực tế, 
 * **Chờ xác nhận (Pending):** [Đ1-E2] {Đơn đã được gửi và đang chờ Staff/Admin xác nhận. Số lượng phòng tương ứng được tạm giữ trong thời hạn quy định.}  
 * **Đã xác nhận (Confirmed):** [Đ1-E7, Đ1-E9] {Đơn đã được khách sạn xác nhận, số lượng phòng tương ứng được ghi nhận trong lịch đặt phòng.} Đơn cần đáp ứng điều kiện đặt cọc theo chính sách.  
 * **Bị từ chối (Rejected):** [Đ1-E8] {Đơn không được khách sạn chấp nhận. Số lượng phòng đã tạm giữ được giải phóng.}  
-* **Đã hủy (Cancelled):** [Đ1-E8] {Đơn đã bị Customer hoặc Staff/Admin hủy theo chính sách của khách sạn.} [Đ2-A3] {Tiền cọc được xử lý theo quy định và số lượng phòng được giải phóng nếu chưa phát sinh lượt lưu trú.}  
+* **Đã hủy (Cancelled):** [Đ1-E8] {Đơn đã bị Customer hoặc Staff/Admin hủy theo chính sách của khách sạn.} Tiền cọc được xử lý theo quy định và số lượng phòng được giải phóng nếu chưa phát sinh lượt lưu trú.  
 * **Đã nhận phòng (CheckedIn):** Khách đã đến khách sạn, hoàn tất thủ tục nhận phòng và được phân công phòng thực tế.  
 * **Hoàn tất (Completed):** Khách đã trả phòng và kết thúc lượt lưu trú. Trạng thái này không đồng nghĩa với việc hóa đơn đã được thanh toán đầy đủ.  
-* **Không đến (NoShow):** [Đ2-A4] {Khách không đến nhận phòng theo thời hạn quy định. Đơn được xử lý theo chính sách NoShow và phòng được giải phóng sau khi hoàn tất xử lý.}  
-* **Hết hiệu lực (Expired):** [Đ1-E4, Đ1-E7, Đ2-A5] {Đơn Pending đã hết thời hạn giữ chỗ mà chưa được xác nhận hoặc chưa đáp ứng điều kiện cần thiết. Số lượng phòng được giải phóng.}
+* **Không đến (NoShow):** Khách không đến nhận phòng theo thời hạn quy định. Đơn được xử lý theo chính sách NoShow và phòng được giải phóng sau khi hoàn tất xử lý.  
+* **Hết hiệu lực (Expired):** [Đ1-E4, Đ1-E7] {Đơn Pending đã hết thời hạn giữ chỗ mà chưa được xác nhận hoặc chưa đáp ứng điều kiện cần thiết. Số lượng phòng được giải phóng.}
 
 **Quy tắc nghiệp vụ:**
 
@@ -209,10 +209,10 @@ Khi khách trả phòng, Staff/Admin ghi nhận ngày trả phòng thực tế, 
 * Đơn Completed không tiếp tục chiếm tồn kho phòng trong các khoảng thời gian tương lai.  
 * [Đ1-E3, Đ1-E7] {Hệ thống phải kiểm tra lại số lượng phòng khả dụng tại thời điểm tạo và xác nhận đơn, đồng thời thực hiện thao tác giữ phòng một cách nhất quán để tránh tình trạng đặt vượt số lượng phòng thực tế.}  
 * [Đ1-E3] {Khi hai khách hàng gửi yêu cầu đặt cùng một loại phòng trong thời gian gần như đồng thời, hệ thống phải đảm bảo chỉ giao dịch đáp ứng đủ số lượng phòng mới được ghi nhận thành công. Việc kiểm tra và giữ phòng cần được thực hiện trong cùng một giao dịch xử lý dữ liệu để tránh đặt trùng.}  
-* [Đ1-E4, Đ1-E8, Đ2-A4, Đ2-A5] {Việc hủy đơn, từ chối đơn, hết hiệu lực hoặc xử lý NoShow phải cập nhật tồn kho phòng tương ứng, đảm bảo phòng có thể được đặt lại khi đủ điều kiện.}  
+* [Đ1-E4, Đ1-E8] {Việc hủy đơn, từ chối đơn, hết hiệu lực hoặc xử lý NoShow phải cập nhật tồn kho phòng tương ứng, đảm bảo phòng có thể được đặt lại khi đủ điều kiện.}  
 * [Đ1-E3] {Phòng đang bảo trì, đang dọn dẹp hoặc không đủ điều kiện phục vụ không được tính vào số lượng phòng khả dụng.}  
-* [Đ2-A2] {Tiền cọc phải được ghi nhận thành một giao dịch thanh toán riêng, có số tiền, thời gian, phương thức và trạng thái giao dịch.}  
-* [Đ2-A3] {Khi hủy phòng, hệ thống phải xác định số tiền được hoàn và số tiền bị khấu trừ dựa trên chính sách tại thời điểm hủy.}  
+* Tiền cọc phải được ghi nhận thành một giao dịch thanh toán riêng, có số tiền, thời gian, phương thức và trạng thái giao dịch.  
+* Khi hủy phòng, hệ thống phải xác định số tiền được hoàn và số tiền bị khấu trừ dựa trên chính sách tại thời điểm hủy.  
 * Việc cập nhật trạng thái đơn đặt phòng, tiền cọc và tình trạng phòng thực tế phải tuân thủ đúng quy trình nghiệp vụ, tránh làm sai lệch dữ liệu giữa các chức năng.
 
 ### **3.7. Quản lý thuê phòng và nhận phòng**
@@ -308,13 +308,13 @@ Hệ thống cung cấp chức năng thông báo để Customer nắm bắt kị
 
 Các loại thông báo gồm:
 
-* **Thông báo đặt phòng:** [Đ2-A1] {Gửi thông báo khi đơn được tạo, xác nhận, từ chối, hủy hoặc hết hiệu lực.}  
-* **Thông báo đặt cọc:** [Đ2-A1] {Thông báo số tiền cọc cần thanh toán, thời hạn thanh toán và kết quả xác nhận giao dịch.}  
-* **Thông báo nhận phòng:** [Đ2-A1] {Nhắc khách về ngày nhận phòng sắp tới và thông tin đặt phòng.}  
-* **Thông báo hủy và hoàn tiền:** [Đ2-A1] {Thông báo kết quả xử lý yêu cầu hủy, số tiền được hoàn hoặc khoản tiền bị khấu trừ.}  
+* **Thông báo đặt phòng:** Gửi thông báo khi đơn được tạo, xác nhận, từ chối, hủy hoặc hết hiệu lực.  
+* **Thông báo đặt cọc:** Thông báo số tiền cọc cần thanh toán, thời hạn thanh toán và kết quả xác nhận giao dịch.  
+* **Thông báo nhận phòng:** Nhắc khách về ngày nhận phòng sắp tới và thông tin đặt phòng.  
+* **Thông báo hủy và hoàn tiền:** Thông báo kết quả xử lý yêu cầu hủy, số tiền được hoàn hoặc khoản tiền bị khấu trừ.  
 * **Thông báo thành viên:** Thông báo khi khách hàng đạt hạng thành viên mới hoặc có thay đổi về điểm tích lũy.
 
-[Đ2-A1] {Thông báo được hiển thị trên website thông qua tài khoản Customer. Hệ thống lưu nội dung, thời gian tạo, trạng thái đã đọc/chưa đọc và tài khoản nhận thông báo. Trong phạm vi đồ án, có thể triển khai thông báo nội bộ trên website mà chưa cần tích hợp SMS hoặc email thực tế.}
+Thông báo được hiển thị trên website thông qua tài khoản Customer. Hệ thống lưu nội dung, thời gian tạo, trạng thái đã đọc/chưa đọc và tài khoản nhận thông báo. Trong phạm vi đồ án, có thể triển khai thông báo nội bộ trên website mà chưa cần tích hợp SMS hoặc email thực tế.
 
 ### **3.11. Quản lý lịch đặt phòng dạng Calendar**
 
@@ -326,16 +326,16 @@ Staff/Admin có thể xem chi tiết đơn đặt phòng khi lựa chọn một 
 
 ### **3.12. Đề xuất phòng phù hợp**
 
-[Đ2-A6] {Hệ thống hỗ trợ Customer tìm kiếm và đề xuất loại phòng phù hợp với nhu cầu lưu trú. Customer nhập các tiêu chí như ngày nhận phòng, ngày trả phòng, số lượng khách, số lượng phòng và ngân sách dự kiến.}
+Hệ thống hỗ trợ Customer tìm kiếm và đề xuất loại phòng phù hợp với nhu cầu lưu trú. Customer nhập các tiêu chí như ngày nhận phòng, ngày trả phòng, số lượng khách, số lượng phòng và ngân sách dự kiến.
 
-[Đ2-A6] {Hệ thống lọc các loại phòng đáp ứng điều kiện về sức chứa, giá và số lượng phòng còn khả dụng trong toàn bộ khoảng thời gian yêu cầu. Sau đó, kết quả có thể được sắp xếp theo:}
+Hệ thống lọc các loại phòng đáp ứng điều kiện về sức chứa, giá và số lượng phòng còn khả dụng trong toàn bộ khoảng thời gian yêu cầu. Sau đó, kết quả có thể được sắp xếp theo:
 
-* [Đ2-A6] {Giá phòng từ thấp đến cao.}  
-* [Đ2-A6] {Mức độ phù hợp với số lượng khách và sức chứa.}  
-* [Đ2-A6] {Tiện nghi và đặc điểm của loại phòng.}  
-* [Đ2-A6] {Mức độ phù hợp với ngân sách của khách hàng.}
+* Giá phòng từ thấp đến cao.  
+* Mức độ phù hợp với số lượng khách và sức chứa.  
+* Tiện nghi và đặc điểm của loại phòng.  
+* Mức độ phù hợp với ngân sách của khách hàng.
 
-[Đ2-A6] {Chức năng này sử dụng thuật toán lọc và xếp hạng dựa trên các tiêu chí do Customer lựa chọn, không yêu cầu tích hợp trí tuệ nhân tạo. Hệ thống chỉ đề xuất các loại phòng thực sự đáp ứng điều kiện đặt phòng tại thời điểm tìm kiếm.}
+Chức năng này sử dụng thuật toán lọc và xếp hạng dựa trên các tiêu chí do Customer lựa chọn, không yêu cầu tích hợp trí tuệ nhân tạo. Hệ thống chỉ đề xuất các loại phòng thực sự đáp ứng điều kiện đặt phòng tại thời điểm tìm kiếm.
 
 ### **3.13. Quản lý đánh giá và phản hồi**
 
@@ -394,9 +394,9 @@ Sau khi khách trả phòng, hệ thống chuyển phòng sang trạng thái Cle
 
 ### **4.6. Quy trình xử lý hủy phòng và NoShow**
 
-[Đ2-A3] {Khi Customer gửi yêu cầu hủy, hệ thống kiểm tra thời điểm hủy so với ngày nhận phòng, xác định số tiền cọc được hoàn và số tiền bị khấu trừ theo chính sách. Staff/Admin kiểm tra và xác nhận xử lý hoàn tiền hoặc khấu trừ. Sau khi hoàn tất, đơn chuyển sang Cancelled và số lượng phòng được giải phóng.}
+Khi Customer gửi yêu cầu hủy, hệ thống kiểm tra thời điểm hủy so với ngày nhận phòng, xác định số tiền cọc được hoàn và số tiền bị khấu trừ theo chính sách. Staff/Admin kiểm tra và xác nhận xử lý hoàn tiền hoặc khấu trừ. Sau khi hoàn tất, đơn chuyển sang Cancelled và số lượng phòng được giải phóng.
 
-[Đ2-A4] {Nếu khách không đến nhận phòng theo thời hạn quy định, Staff/Admin xác nhận NoShow. Hệ thống xử lý tiền cọc theo chính sách NoShow, cập nhật trạng thái đơn và giải phóng số lượng phòng tương ứng.}
+Nếu khách không đến nhận phòng theo thời hạn quy định, Staff/Admin xác nhận NoShow. Hệ thống xử lý tiền cọc theo chính sách NoShow, cập nhật trạng thái đơn và giải phóng số lượng phòng tương ứng.
 
 ### **4.7. Quy trình tích điểm và thăng hạng thành viên**
 
@@ -404,7 +404,7 @@ Sau khi khách hàng hoàn tất trả phòng và thanh toán đầy đủ, hệ
 
 ### **4.8. Quy trình thông báo và đánh giá**
 
-[Đ2-A1] {Khi đơn đặt phòng thay đổi trạng thái, phát sinh yêu cầu đặt cọc, hủy phòng hoặc thay đổi hạng thành viên, hệ thống tạo thông báo tương ứng cho Customer. Thông báo được hiển thị trên website và lưu lại để khách hàng có thể xem sau.}
+Khi đơn đặt phòng thay đổi trạng thái, phát sinh yêu cầu đặt cọc, hủy phòng hoặc thay đổi hạng thành viên, hệ thống tạo thông báo tương ứng cho Customer. Thông báo được hiển thị trên website và lưu lại để khách hàng có thể xem sau.
 
 Sau khi hoàn tất lưu trú, Customer được phép gửi đánh giá về trải nghiệm. Hệ thống kiểm tra lượt lưu trú đã hoàn tất và chưa được đánh giá trước đó. Staff/Admin có thể xem và phản hồi đánh giá theo quyền hạn.
 

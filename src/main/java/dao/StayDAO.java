@@ -169,6 +169,27 @@ public class StayDAO {
     }
 
     /**
+     * Lay bang gia niem yet (base_price) theo room_id de tu dong dien khi chon phong.
+     */
+    public java.util.Map<Integer, Double> findAvailableRoomPrices() throws Exception {
+        java.util.Map<Integer, Double> map = new java.util.HashMap<>();
+        String sql = "SELECT r.room_id, rt.base_price "
+                + "FROM rooms r "
+                + "JOIN room_types rt ON r.room_type_id = rt.room_type_id "
+                + "WHERE r.status = ?";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, AppConstants.ROOM_AVAILABLE);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    map.put(rs.getInt("room_id"), rs.getDouble("base_price"));
+                }
+            }
+        }
+        return map;
+    }
+
+    /**
      * Nhan phong (Check-in): tao phieu thue CheckedIn, chuyen phong -> Occupied,
      * va chuyen booking (neu co) -> CheckedIn trong cung transaction.
      */
