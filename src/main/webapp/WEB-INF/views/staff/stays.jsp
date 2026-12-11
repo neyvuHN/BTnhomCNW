@@ -350,7 +350,7 @@
                                     <input type="hidden" name="action" value="pay"/>
                                     <input type="hidden" name="invoiceId" value="<%= inv.getInvoiceId() %>"/>
                                     <input type="number" name="amount" class="form-control" required min="1"
-                                           max="<%= (long) Math.ceil(invRem) %>" step="1000"
+                                           max="<%= (long) Math.ceil(invRem) %>" step="1"
                                            value="<%= (long) Math.round(invRem) %>" style="width:105px;"/>
                                     <select name="paymentMethod" class="form-control" style="width:105px;">
                                         <option value="Cash">Tiền mặt</option>
@@ -369,7 +369,7 @@
                                     <input type="hidden" name="action" value="refund"/>
                                     <input type="hidden" name="invoiceId" value="<%= inv.getInvoiceId() %>"/>
                                     <input type="number" name="amount" class="form-control" required min="1"
-                                           max="<%= (long) Math.round(inv.getPaidAmount()) %>" step="1000"
+                                           max="<%= (long) Math.round(inv.getPaidAmount()) %>" step="1"
                                            value="<%= (long) Math.round(inv.getPaidAmount()) %>" style="width:95px;"/>
                                     <select name="paymentMethod" class="form-control" style="width:100px;">
                                         <option value="BankTransfer">Chuyển khoản</option>

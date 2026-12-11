@@ -234,10 +234,6 @@ public class PaymentDAO {
                 ps.executeUpdate();
             }
 
-            if (AppConstants.PAYMENT_STATUS_PAID.equals(oldStatus) && !AppConstants.PAYMENT_STATUS_PAID.equals(newStatus)) {
-                new LoyaltyDAO().adjustPointsOnInvoiceRefund(conn, customerId, invoiceId, totalAmount);
-            }
-
             if (AppConstants.PAYMENT_STATUS_PAID.equals(newStatus)) {
                 // Chi tieu thuc te du dieu kien = total_amount (gom coc + da thu them, da tru uu dai & diem)
                 new LoyaltyDAO().earnPointsForPaidInvoice(conn, customerId, invoiceId, totalAmount);
