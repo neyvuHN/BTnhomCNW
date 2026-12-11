@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="model.User, utils.AuthUtils" %>
+<%@ page import="model.User, utils.AuthUtils, utils.ValidationUtils" %>
 <%
     String ctx = request.getContextPath();
     User loginUser = AuthUtils.getLoginUser(request);
@@ -7,7 +7,7 @@
     if (am == null) am = "";
     String pageCss = (String) request.getAttribute("pageCss");
     boolean isFullBleed = Boolean.TRUE.equals(request.getAttribute("isFullBleedPage"));
-    String ver = "20261206f";
+    String ver = "20261211b";
 %>
 <!DOCTYPE html>
 <html lang="vi">
@@ -57,12 +57,37 @@
             <% if (loginUser == null) { %>
                 <a class="btn btn-outline btn-sm" href="<%= ctx %>/login">Đăng nhập</a>
                 <a class="btn btn-sm" href="<%= ctx %>/register">Đăng ký</a>
-            <% } else { %>
-                <span class="user-pill">
-                    <strong><%= loginUser.getFullName() %></strong>
-                    <span class="badge badge-info"><%= loginUser.getRole() %></span>
-                </span>
-                <a class="btn btn-outline btn-sm" href="<%= ctx %>/logout">Đăng xuất</a>
+            <% } else {
+                String fullNameStr = loginUser.getFullName() != null ? loginUser.getFullName().trim() : loginUser.getUsername();
+                String[] nameParts = fullNameStr.split("\\s+");
+                String shortName = nameParts.length >= 2
+                        ? nameParts[nameParts.length - 2] + " " + nameParts[nameParts.length - 1]
+                        : fullNameStr;
+            %>
+                <div class="user-menu-wrap" id="customerUserMenu">
+                    <button type="button" class="user-menu-trigger"
+                            onclick="toggleUserMenu('customerUserMenu', event)"
+                            title="<%= ValidationUtils.esc(fullNameStr) %> (<%= ValidationUtils.esc(loginUser.getRole()) %>)">
+                        <span class="user-avatar-circle" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <span class="user-short-name"><%= ValidationUtils.esc(shortName) %></span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="user-menu-dropdown">
+                        <div class="user-menu-header">
+                            <div class="user-menu-fullname"><%= ValidationUtils.esc(fullNameStr) %></div>
+                            <span class="badge badge-info"><%= ValidationUtils.esc(loginUser.getRole()) %></span>
+                        </div>
+                        <a class="user-menu-item" href="<%= ctx %>/profile">Hồ sơ &amp; Đổi mật khẩu</a>
+                        <a class="user-menu-item danger" href="<%= ctx %>/logout">Đăng xuất</a>
+                    </div>
+                </div>
             <% } %>
         </div>
     </div>

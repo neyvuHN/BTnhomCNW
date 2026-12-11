@@ -49,6 +49,32 @@ function closeModal(modalId) {
     if (el) el.classList.remove("open");
 }
 
+function toggleAdminSidebar() {
+    var shell = document.getElementById("adminShell");
+    if (!shell) return;
+    if (window.innerWidth <= 960) {
+        shell.classList.toggle("sidebar-mobile-open");
+    } else {
+        var collapsed = shell.classList.toggle("sidebar-collapsed");
+        try {
+            localStorage.setItem("aurore_sidebar_collapsed", collapsed ? "1" : "0");
+        } catch (e) {}
+    }
+}
+
+function toggleUserMenu(menuId, e) {
+    if (e) e.stopPropagation();
+    var wrap = document.getElementById(menuId);
+    if (!wrap) return;
+    var willOpen = !wrap.classList.contains("open");
+    document.querySelectorAll(".user-menu-wrap.open").forEach(function (el) {
+        el.classList.remove("open");
+    });
+    if (willOpen) {
+        wrap.classList.add("open");
+    }
+}
+
 /* ---------------- BOUTIQUE UI: CUSTOM SELECT & CALENDAR ---------------- */
 (function () {
     var WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -79,6 +105,9 @@ function closeModal(modalId) {
             if (el !== exceptEl) el.classList.remove("open");
         });
         document.querySelectorAll(".bt-select-wrap.open").forEach(function (el) {
+            if (el !== exceptEl) el.classList.remove("open");
+        });
+        document.querySelectorAll(".user-menu-wrap.open").forEach(function (el) {
             if (el !== exceptEl) el.classList.remove("open");
         });
     }

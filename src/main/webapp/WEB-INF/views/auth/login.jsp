@@ -3,6 +3,7 @@
 
 <%
     String error = (String) request.getAttribute("ERROR");
+    String success = (String) request.getAttribute("SUCCESS");
     String prevUser = (String) request.getAttribute("username");
 %>
 
@@ -13,6 +14,9 @@
         Dùng tài khoản Khách hàng, Lễ tân hoặc Quản trị viên để tiếp tục.
     </p>
 
+    <% if (success != null) { %>
+        <div class="success"><%= success %></div>
+    <% } %>
     <% if (error != null) { %>
         <div class="error"><%= error %></div>
     <% } %>

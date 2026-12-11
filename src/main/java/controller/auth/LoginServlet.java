@@ -30,6 +30,9 @@ public class LoginServlet extends HttpServlet {
         if ("1".equals(req.getParameter("locked"))) {
             req.setAttribute("ERROR", "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.");
         }
+        if ("1".equals(req.getParameter("registered"))) {
+            req.setAttribute("SUCCESS", "Đăng ký tài khoản thành công! Vui lòng đăng nhập để tiếp tục.");
+        }
         req.setAttribute("pageCss", "auth.css");
         req.setAttribute("activeMenu", "login");
         req.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(req, resp);

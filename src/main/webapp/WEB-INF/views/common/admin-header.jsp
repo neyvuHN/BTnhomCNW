@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="model.User, utils.AuthUtils" %>
+<%@ page import="model.User, utils.AuthUtils, utils.ValidationUtils" %>
 <%
     String ctx = request.getContextPath();
     User loginUser = AuthUtils.getLoginUser(request);
@@ -7,7 +7,7 @@
     if (am == null) am = "";
     String pageCss = (String) request.getAttribute("pageCss");
     boolean isAdmin = AuthUtils.isAdmin(loginUser);
-    String ver = "20261206f";
+    String ver = "20261211b";
 %>
 <!DOCTYPE html>
 <html lang="vi">
@@ -26,7 +26,16 @@
     <script src="<%= ctx %>/assets/js/validation.js?v=<%= ver %>" defer></script>
 </head>
 <body>
-<div class="admin-shell">
+<div class="admin-shell" id="adminShell">
+<script>
+    (function () {
+        try {
+            if (window.innerWidth > 960 && localStorage.getItem('aurore_sidebar_collapsed') === '1') {
+                document.getElementById('adminShell').classList.add('sidebar-collapsed');
+            }
+        } catch (e) {}
+    })();
+</script>
     <aside class="admin-sidebar">
         <a class="sidebar-brand" href="<%= ctx %>/home">
             <span class="brand-main">AURORE</span>
@@ -49,6 +58,7 @@
         <div class="sidebar-group">
             <div class="sidebar-group-title">Vận hành Lễ tân</div>
             <a href="<%= ctx %>/staff/dashboard" class='sidebar-link <%= "staff-dashboard".equals(am) ? "active" : "" %>'>Tổng quan Lễ tân</a>
+            <a href="<%= ctx %>/staff/rooms" class='sidebar-link <%= "staff-rooms".equals(am) ? "active" : "" %>'>Tra cứu Phòng</a>
             <a href="<%= ctx %>/staff/bookings" class='sidebar-link <%= "bookings".equals(am) ? "active" : "" %>'>Đơn đặt phòng</a>
             <a href="<%= ctx %>/staff/calendar" class='sidebar-link <%= "calendar".equals(am) ? "active" : "" %>'>Lịch phòng Calendar</a>
             <a href="<%= ctx %>/staff/stays" class='sidebar-link <%= "stays".equals(am) ? "active" : "" %>'>Thuê – Trả &amp; Hóa đơn</a>
@@ -64,17 +74,54 @@
 
     <div class="admin-main">
         <header class="admin-topbar">
-            <div class="admin-topbar-title">
-                <%= isAdmin ? "Cổng Quản trị viên (Admin)" : "Cổng Nhân viên Vận hành (Staff)" %>
+            <div class="admin-topbar-left">
+                <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn"
+                        onclick="toggleAdminSidebar()"
+                        title="Ẩn / Hiện thanh điều hướng" aria-label="Ẩn / Hiện thanh điều hướng">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="admin-topbar-title">
+                    <%= isAdmin ? "Cổng Quản trị viên (Admin)" : "Cổng Nhân viên Vận hành (Staff)" %>
+                </div>
             </div>
             <div class="admin-topbar-actions">
-                <% if (loginUser != null) { %>
-                    <span class="user-pill">
-                        <strong><%= loginUser.getFullName() %></strong>
-                        <span class="badge badge-info"><%= loginUser.getRole() %></span>
-                    </span>
+                <% if (loginUser != null) {
+                    String fullNameStr = loginUser.getFullName() != null ? loginUser.getFullName().trim() : loginUser.getUsername();
+                    String[] nameParts = fullNameStr.split("\\s+");
+                    String shortName = nameParts.length >= 2
+                            ? nameParts[nameParts.length - 2] + " " + nameParts[nameParts.length - 1]
+                            : fullNameStr;
+                %>
+                    <div class="user-menu-wrap" id="adminUserMenu">
+                        <button type="button" class="user-menu-trigger"
+                                onclick="toggleUserMenu('adminUserMenu', event)"
+                                title="<%= ValidationUtils.esc(fullNameStr) %> (<%= ValidationUtils.esc(loginUser.getRole()) %>)">
+                            <span class="user-avatar-circle" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </span>
+                            <span class="user-short-name"><%= ValidationUtils.esc(shortName) %></span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="user-menu-dropdown">
+                            <div class="user-menu-header">
+                                <div class="user-menu-fullname"><%= ValidationUtils.esc(fullNameStr) %></div>
+                                <span class="badge badge-info"><%= ValidationUtils.esc(loginUser.getRole()) %></span>
+                            </div>
+                            <a class="user-menu-item" href="<%= ctx %>/profile">Hồ sơ &amp; Đổi mật khẩu</a>
+                            <a class="user-menu-item" href="<%= ctx %>/home">Trang công khai</a>
+                            <a class="user-menu-item danger" href="<%= ctx %>/logout">Đăng xuất</a>
+                        </div>
+                    </div>
                 <% } %>
-                <a class="btn btn-outline btn-sm" href="<%= ctx %>/logout">Đăng xuất</a>
             </div>
         </header>
         <main class="admin-content">

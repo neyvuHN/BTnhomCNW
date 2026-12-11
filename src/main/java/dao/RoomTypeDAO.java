@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -26,6 +27,149 @@ public class RoomTypeDAO {
             }
         }
         return list;
+    }
+
+    public List<RoomType> search(String keyword, Boolean activeOnly) throws Exception {
+        List<RoomType> list = new ArrayList<>();
+        StringBuilder sb = new StringBuilder(
+                "SELECT room_type_id, type_code, type_name, description, standard_capacity, "
+                + "amenities, base_price, image_url, is_active, created_at "
+                + "FROM room_types WHERE 1=1 "
+        );
+        List<Object> params = new ArrayList<>();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            String kw = "%" + keyword.trim() + "%";
+            sb.append(" AND (type_code LIKE ? OR type_name LIKE ? OR amenities LIKE ?) ");
+            params.add(kw);
+            params.add(kw);
+            params.add(kw);
+        }
+        if (activeOnly != null) {
+            sb.append(" AND is_active = ? ");
+            params.add(activeOnly ? 1 : 0);
+        }
+        sb.append(" ORDER BY is_active DESC, base_price ASC");
+
+        try (Connection conn = DBUtils.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sb.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+    public RoomType findById(int roomTypeId) throws Exception {
+        String sql = "SELECT room_type_id, type_code, type_name, description, standard_capacity, "
+                + "amenities, base_price, image_url, is_active, created_at "
+                + "FROM room_types WHERE room_type_id = ?";
+        try (Connection conn = DBUtils.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, roomTypeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapRow(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    public boolean existsByTypeCode(String typeCode, Integer excludeId) throws Exception {
+        String sql = excludeId == null
+                ? "SELECT COUNT(*) FROM room_types WHERE type_code = ?"
+                : "SELECT COUNT(*) FROM room_types WHERE type_code = ? AND room_type_id <> ?";
+        try (Connection conn = DBUtils.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, typeCode);
+            if (excludeId != null) {
+                ps.setInt(2, excludeId);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    public int insert(RoomType rt) throws Exception {
+        String sql = "INSERT INTO room_types (type_code, type_name, description, standard_capacity, amenities, base_price, image_url, is_active) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = DBUtils.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, rt.getTypeCode());
+            ps.setString(2, rt.getTypeName());
+            ps.setString(3, rt.getDescription());
+            ps.setInt(4, rt.getStandardCapacity());
+            ps.setString(5, rt.getAmenities());
+            ps.setDouble(6, rt.getBasePrice());
+            ps.setString(7, rt.getImageUrl());
+            ps.setBoolean(8, rt.isActive());
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+            }
+        }
+        return 0;
+    }
+
+    public boolean update(RoomType rt) throws Exception {
+        String sql = "UPDATE room_types SET type_code = ?, type_name = ?, description = ?, standard_capacity = ?, "
+                + "amenities = ?, base_price = ?, image_url = ?, is_active = ? WHERE room_type_id = ?";
+        try (Connection conn = DBUtils.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, rt.getTypeCode());
+            ps.setString(2, rt.getTypeName());
+            ps.setString(3, rt.getDescription());
+            ps.setInt(4, rt.getStandardCapacity());
+            ps.setString(5, rt.getAmenities());
+            ps.setDouble(6, rt.getBasePrice());
+            ps.setString(7, rt.getImageUrl());
+            ps.setBoolean(8, rt.isActive());
+            ps.setInt(9, rt.getRoomTypeId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean toggleActive(int roomTypeId, boolean active) throws Exception {
+        String sql = "UPDATE room_types SET is_active = ? WHERE room_type_id = ?";
+        try (Connection conn = DBUtils.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBoolean(1, active);
+            ps.setInt(2, roomTypeId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean isUsed(int roomTypeId) throws Exception {
+        String sql = "SELECT ((SELECT COUNT(*) FROM rooms WHERE room_type_id = ?) + "
+                + "(SELECT COUNT(*) FROM bookings WHERE room_type_id = ?)) AS ref_count";
+        try (Connection conn = DBUtils.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, roomTypeId);
+            ps.setInt(2, roomTypeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt("ref_count") > 0;
+            }
+        }
+    }
+
+    public boolean deleteIfUnused(int roomTypeId) throws Exception {
+        if (isUsed(roomTypeId)) {
+            return false;
+        }
+        String sql = "DELETE FROM room_types WHERE room_type_id = ?";
+        try (Connection conn = DBUtils.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, roomTypeId);
+            return ps.executeUpdate() > 0;
+        }
     }
 
     public int countActiveRooms() throws Exception {

@@ -31,6 +31,7 @@ public class Booking {
     private String customerName;
     private String customerPhone;
     private String roomTypeName;
+    private String assignedRooms;
 
     public Booking() {}
 
@@ -108,4 +109,7 @@ public class Booking {
 
     public String getRoomTypeName() { return roomTypeName; }
     public void setRoomTypeName(String roomTypeName) { this.roomTypeName = roomTypeName; }
+
+    public String getAssignedRooms() { return assignedRooms; }
+    public void setAssignedRooms(String assignedRooms) { this.assignedRooms = assignedRooms; }
 }

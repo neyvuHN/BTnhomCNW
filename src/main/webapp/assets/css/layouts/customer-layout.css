@@ -9,32 +9,33 @@
 }
 
 .header-inner {
-    max-width: 1260px;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 14px 28px;
+    padding: 12px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 14px;
 }
 
 .brand-logo {
     display: flex;
     flex-direction: column;
     line-height: 1.1;
+    flex-shrink: 0;
 }
 
 .brand-logo .brand-main {
     font-family: var(--font-serif);
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--text-primary);
 }
 
 .brand-logo .brand-sub {
-    font-size: 10px;
-    letter-spacing: 0.22em;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
     color: var(--text-secondary);
     text-transform: uppercase;
     margin-top: 2px;
@@ -43,18 +44,19 @@
 .nav-center {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 22px;
+    flex-wrap: nowrap;
+    gap: 14px;
 }
 
 .nav-center a {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-secondary);
     padding: 6px 2px;
     border-bottom: 1.5px solid transparent;
+    white-space: nowrap;
     transition: color 0.2s, border-color 0.2s;
 }
 
@@ -67,19 +69,128 @@
 .nav-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
-.user-pill {
+.nav-actions .btn {
+    white-space: nowrap;
+}
+
+/* Compact User Account Dropdown */
+.user-menu-wrap {
+    position: relative;
+}
+
+.user-menu-trigger {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
-    color: var(--text-secondary);
+    padding: 4px 10px 4px 5px;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    padding: 6px 12px;
     border-radius: 999px;
+    cursor: pointer;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.user-menu-trigger:hover,
+.user-menu-wrap.open .user-menu-trigger {
+    border-color: var(--accent-primary);
+    background: var(--bg-warm-tint);
+}
+
+.user-avatar-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.user-short-name {
+    max-width: 115px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.user-menu-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 220px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    padding: 8px;
+    display: none;
+    z-index: 200;
+}
+
+.user-menu-wrap.open .user-menu-dropdown {
+    display: block;
+}
+
+.user-menu-header {
+    padding: 8px 10px 10px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 6px;
+}
+
+.user-menu-fullname {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.user-menu-item:hover {
+    background: var(--bg-warm-tint);
+    color: var(--text-primary);
+}
+
+.user-menu-item.danger {
+    color: var(--danger-text);
+}
+
+.user-menu-item.danger:hover {
+    background: var(--danger-bg);
+}
+
+@media (max-width: 1020px) {
+    .header-inner {
+        flex-wrap: wrap;
+    }
+    .nav-center {
+        order: 3;
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-subtle);
+    }
 }
 
 .page-shell {

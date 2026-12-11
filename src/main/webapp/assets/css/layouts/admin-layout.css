@@ -4,6 +4,7 @@
     grid-template-columns: 260px 1fr;
     min-height: 100vh;
     background-color: var(--bg-page);
+    transition: grid-template-columns 0.22s ease;
 }
 
 .admin-sidebar {
@@ -17,6 +18,20 @@
     top: 0;
     height: 100vh;
     overflow-y: auto;
+    overflow-x: hidden;
+    transition: opacity 0.18s ease, padding 0.22s ease;
+}
+
+.admin-shell.sidebar-collapsed {
+    grid-template-columns: 0 1fr;
+}
+
+.admin-shell.sidebar-collapsed .admin-sidebar {
+    padding: 0;
+    border-right: none;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .sidebar-brand {
@@ -99,18 +114,54 @@
     z-index: 90;
 }
 
+.admin-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.sidebar-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.sidebar-toggle-btn:hover {
+    background: var(--bg-warm-tint);
+    border-color: var(--accent-primary);
+}
+
 .admin-topbar-title {
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--text-eyebrow);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .admin-topbar-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.admin-topbar-actions .btn {
+    white-space: nowrap;
 }
 
 .user-pill {
@@ -121,8 +172,111 @@
     color: var(--text-secondary);
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    padding: 6px 12px;
+    padding: 5px 11px;
     border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* Compact User Account Dropdown (Admin / Staff Topbar) */
+.user-menu-wrap {
+    position: relative;
+}
+
+.user-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 5px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.user-menu-trigger:hover,
+.user-menu-wrap.open .user-menu-trigger {
+    border-color: var(--accent-primary);
+    background: var(--bg-warm-tint);
+}
+
+.user-avatar-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.user-short-name {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.user-menu-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 225px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    padding: 8px;
+    display: none;
+    z-index: 200;
+}
+
+.user-menu-wrap.open .user-menu-dropdown {
+    display: block;
+}
+
+.user-menu-header {
+    padding: 8px 10px 10px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 6px;
+}
+
+.user-menu-fullname {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.user-menu-item:hover {
+    background: var(--bg-warm-tint);
+    color: var(--text-primary);
+}
+
+.user-menu-item.danger {
+    color: var(--danger-text);
+}
+
+.user-menu-item.danger:hover {
+    background: var(--danger-bg);
 }
 
 .admin-content {
@@ -156,7 +310,8 @@
 }
 
 @media (max-width: 960px) {
-    .admin-shell {
+    .admin-shell,
+    .admin-shell.sidebar-collapsed {
         grid-template-columns: 1fr;
     }
     .admin-sidebar {
@@ -164,5 +319,12 @@
         height: auto;
         border-right: none;
         border-bottom: 1px solid var(--border-subtle);
+        display: none;
+    }
+    .admin-shell.sidebar-mobile-open .admin-sidebar {
+        display: flex;
+        opacity: 1;
+        padding: 20px 16px;
+        pointer-events: auto;
     }
 }

@@ -35,15 +35,15 @@ Hệ thống gồm bốn nhóm người dùng với quyền hạn khác nhau:
 
 ### **2.1. Guest – Khách truy cập**
 
-Guest là người chưa đăng nhập, được phép xem trang chủ, thông tin giới thiệu khách sạn, danh sách và chi tiết phòng, tìm kiếm phòng theo loại, sức chứa, giá hoặc thời gian lưu trú; đồng thời có thể đăng ký và đăng nhập tài khoản. Guest không được thực hiện các nghiệp vụ đặt phòng, quản lý khách hàng, thuê – trả phòng hoặc truy cập trang quản trị. Sau khi đăng ký thành công, Guest được cấp tài khoản Customer.
+[Đ1-A1] {Guest là người chưa đăng nhập, được phép xem trang chủ, thông tin giới thiệu khách sạn, danh sách và chi tiết phòng, tìm kiếm phòng theo loại, sức chứa, giá hoặc thời gian lưu trú; đồng thời có thể đăng ký và đăng nhập tài khoản. Guest không được thực hiện các nghiệp vụ đặt phòng, quản lý khách hàng, thuê – trả phòng hoặc truy cập trang quản trị.} Sau khi đăng ký thành công, Guest được cấp tài khoản Customer.
 
 ### **2.2. Customer – Khách hàng dùng website**
 
 Customer là khách hàng đã đăng ký và đăng nhập tài khoản, được phép sử dụng các chức năng dành cho khách hàng:
 
-* **Quản lý tài khoản cá nhân:** Xem và cập nhật họ tên, email, số điện thoại, mật khẩu và thông tin cá nhân.  
+* **Quản lý tài khoản cá nhân:** [Đ1-A4, Đ1-A5] {Xem và cập nhật họ tên, email, số điện thoại, mật khẩu và thông tin cá nhân.}  
 * **Tra cứu và đề xuất phòng:** Xem danh sách, chi tiết phòng và tìm kiếm phòng theo loại, sức chứa, giá, tiện nghi và thời gian lưu trú. Hệ thống có thể đề xuất các loại phòng phù hợp dựa trên nhu cầu và ngân sách.  
-* **Đặt phòng trực tuyến:** Lựa chọn loại phòng, nhập ngày nhận – trả phòng, số lượng phòng, số lượng khách và gửi yêu cầu đặt phòng; theo dõi trạng thái xác nhận của đơn.  
+* **Đặt phòng trực tuyến:** [Đ1-E1] {Lựa chọn loại phòng, nhập ngày nhận – trả phòng, số lượng phòng, số lượng khách và gửi yêu cầu đặt phòng; theo dõi trạng thái xác nhận của đơn.}  
 * **Quản lý đặt phòng:** Xem lịch sử đặt phòng, chi tiết đơn, thực hiện đặt cọc và hủy đặt phòng theo chính sách của khách sạn.  
 * **Quản lý thanh toán:** Xem hóa đơn, thông tin tiền cọc, các khoản thanh toán, hoàn tiền và lịch sử giao dịch.  
 * **Quản lý dịch vụ phát sinh:** Xem danh sách dịch vụ đã sử dụng trong thời gian lưu trú và chi phí tương ứng.  
@@ -51,16 +51,16 @@ Customer là khách hàng đã đăng ký và đăng nhập tài khoản, đư�
 * **Thông báo:** Nhận thông báo về trạng thái đơn đặt phòng, thời hạn thanh toán tiền cọc, lịch nhận phòng và các thông tin liên quan.  
 * **Đánh giá dịch vụ:** Gửi đánh giá sau khi hoàn tất lưu trú; xem phản hồi từ khách sạn.
 
-Customer chỉ được xem và quản lý thông tin, đơn đặt phòng, hóa đơn, giao dịch và đánh giá thuộc tài khoản của mình; không được truy cập các chức năng quản lý nội bộ.
+[Đ1-E5] {Customer chỉ được xem và quản lý thông tin, đơn đặt phòng, hóa đơn, giao dịch và đánh giá thuộc tài khoản của mình; không được truy cập các chức năng quản lý nội bộ.}
 
 ### **2.3. Staff – Nhân viên quản lý**
 
 Staff là nhân viên lễ tân hoặc nhân viên quản lý khách sạn, có quyền thực hiện các nghiệp vụ vận hành:
 
-* **Quản lý tài khoản cá nhân:** Xem và cập nhật họ tên, email, số điện thoại, mật khẩu.  
-* **Tra cứu phòng và loại phòng:** Xem danh sách, chi tiết và tìm kiếm phòng, loại phòng; cập nhật tình trạng phòng như Trống, Đang thuê, Đang dọn dẹp và Bảo trì theo tình hình thực tế. Staff không được thêm, sửa hoặc xóa thông tin cơ bản của phòng và loại phòng. Trạng thái Đang thuê được hệ thống cập nhật thông qua nghiệp vụ nhận phòng.  
-* **Quản lý khách hàng:** Xem, tìm kiếm, thêm và cập nhật thông tin khách hàng; tạo hồ sơ khách hàng cho khách đến trực tiếp tại quầy.  
-* **Quản lý đặt phòng:** Xem và tìm kiếm các đơn đặt phòng trực tuyến; kiểm tra thông tin, tình trạng phòng và xác nhận hoặc từ chối đơn. Có thể tạo đơn đặt phòng thay cho khách đến trực tiếp tại quầy.  
+* **Quản lý tài khoản cá nhân:** [Đ1-A4, Đ1-A5] {Xem và cập nhật họ tên, email, số điện thoại, mật khẩu.}  
+* **Tra cứu phòng và loại phòng:** [Đ1-D2] {Xem danh sách, chi tiết và tìm kiếm phòng, loại phòng; cập nhật tình trạng phòng như Trống, Đang thuê, Đang dọn dẹp và Bảo trì theo tình hình thực tế.} [Đ1-D1] {Staff không được thêm, sửa hoặc xóa thông tin cơ bản của phòng và loại phòng.} [Đ1-C4] {Trạng thái Đang thuê được hệ thống cập nhật thông qua nghiệp vụ nhận phòng.}  
+* **Quản lý khách hàng:** [Đ1-D3] {Xem, tìm kiếm, thêm và cập nhật thông tin khách hàng; tạo hồ sơ khách hàng cho khách đến trực tiếp tại quầy.}  
+* **Quản lý đặt phòng:** [Đ1-E6] {Xem và tìm kiếm các đơn đặt phòng trực tuyến; kiểm tra thông tin, tình trạng phòng và xác nhận hoặc từ chối đơn.} [Đ1-E9] {Có thể tạo đơn đặt phòng thay cho khách đến trực tiếp tại quầy.}  
 * **Quản lý tiền cọc và hủy phòng:** Ghi nhận, kiểm tra tiền cọc; xử lý yêu cầu hủy, hoàn tiền hoặc khấu trừ tiền cọc theo chính sách của khách sạn; xử lý các trường hợp khách không đến nhận phòng.  
 * **Quản lý thuê phòng:** Thực hiện thủ tục nhận phòng, phân công phòng thực tế, lập phiếu thuê/lưu trú và ghi nhận thông tin khách, phòng, thời gian lưu trú.  
 * **Quản lý trả phòng và thanh toán:** Theo dõi các lượt lưu trú đang hoạt động, xác nhận trả phòng, tính tiền, lập hóa đơn và ghi nhận các khoản thanh toán.  
@@ -71,13 +71,13 @@ Staff là nhân viên lễ tân hoặc nhân viên quản lý khách sạn, có 
 * **Quản lý khách hàng thân thiết:** Tra cứu hạng thành viên, điểm tích lũy và lịch sử sử dụng ưu đãi của khách hàng phục vụ nghiệp vụ tại quầy.  
 * **Theo dõi lịch đặt phòng:** Xem lịch sử dụng phòng theo ngày hoặc tháng để theo dõi tình trạng đặt phòng và chuẩn bị đón khách.
 
-Staff không được tự thay đổi quyền hạn, tạo tài khoản Admin, xóa hoặc khóa tài khoản Admin, thay đổi cấu hình phân quyền, quản lý danh mục loại phòng hoặc thông tin cơ bản của phòng và can thiệp vào dữ liệu quản trị ngoài phạm vi được cấp quyền.
+[Đ1-D1] {Staff không được tự thay đổi quyền hạn, tạo tài khoản Admin, xóa hoặc khóa tài khoản Admin, thay đổi cấu hình phân quyền, quản lý danh mục loại phòng hoặc thông tin cơ bản của phòng và can thiệp vào dữ liệu quản trị ngoài phạm vi được cấp quyền.}
 
 ### **2.4. Admin – Quản trị viên**
 
 Admin có quyền quản lý toàn bộ hệ thống, bao gồm:
 
-* **Quản lý tài khoản:** Xem, tìm kiếm, thêm, cập nhật, xóa hoặc khóa tài khoản; phân quyền Staff, Customer, Admin và hỗ trợ đặt lại mật khẩu.  
+* **Quản lý tài khoản:** [Đ1-B1, Đ1-B2, Đ1-B3, Đ1-B4] {Xem, tìm kiếm, thêm, cập nhật, xóa hoặc khóa tài khoản; phân quyền Staff, Customer, Admin và hỗ trợ đặt lại mật khẩu.}  
 * **Quản lý dữ liệu:** Quản lý loại phòng, thông tin phòng, khách hàng, đơn đặt phòng, phiếu thuê, hóa đơn, dịch vụ và thanh toán; theo dõi tình trạng phòng và lịch sử thuê – trả.  
 * **Quản lý chính sách đặt phòng:** Thiết lập thời hạn giữ đơn Pending, thời hạn thanh toán tiền cọc, tỷ lệ đặt cọc và chính sách hủy phòng, hoàn tiền, NoShow.  
 * **Quản lý vệ sinh và bảo trì:** Theo dõi tình trạng vệ sinh, lịch sử bảo trì và các sự cố liên quan đến phòng.  
@@ -92,32 +92,32 @@ Admin có quyền quản lý toàn bộ hệ thống, bao gồm:
 
 | Chức năng | Staff | Admin |
 | ----- | ----- | ----- |
-| Xem, tìm kiếm loại phòng và phòng | Có | Có |
-| Thêm loại phòng, phòng | Không | Có |
-| Cập nhật thông tin loại phòng, phòng | Không | Có |
-| Xóa loại phòng, phòng | Không | Có |
-| Cập nhật tình trạng phòng | Có | Có |
+| [Đ1-D2] {Xem, tìm kiếm loại phòng và phòng} | Có | Có |
+| [Đ1-D1] {Thêm loại phòng, phòng} | Không | Có |
+| [Đ1-D1] {Cập nhật thông tin loại phòng, phòng} | Không | Có |
+| [Đ1-D1] {Xóa loại phòng, phòng} | Không | Có |
+| [Đ1-D2] {Cập nhật tình trạng phòng} | Có | Có |
 | Theo dõi lịch sử sử dụng phòng | Có | Có |
 
-Mọi thao tác quản trị phải đảm bảo tính toàn vẹn và nhất quán của dữ liệu.
+[Đ1-B5] {Mọi thao tác quản trị phải đảm bảo tính toàn vẹn và nhất quán của dữ liệu.}
 
 ## **3\. PHÂN TÍCH CHỨC NĂNG NGHIỆP VỤ**
 
 ### **3.1. Đăng ký tài khoản**
 
-Cho phép Guest tạo tài khoản để sử dụng các chức năng dành cho Customer. Thông tin đăng ký gồm tên đăng nhập, mật khẩu, họ tên, email và số điện thoại. Hệ thống kiểm tra dữ liệu đầu vào, tính hợp lệ và tính duy nhất của tên đăng nhập, email trước khi tạo tài khoản với quyền mặc định là Customer. Người đăng ký không được tự chọn hoặc nâng cấp lên quyền Staff/Admin. Sau khi đăng ký, hệ thống tạo hồ sơ khách hàng tương ứng để liên kết với tài khoản.
+Cho phép Guest tạo tài khoản để sử dụng các chức năng dành cho Customer. Thông tin đăng ký gồm tên đăng nhập, mật khẩu, họ tên, email và số điện thoại. [Đ1-A2] {Hệ thống kiểm tra dữ liệu đầu vào, tính hợp lệ và tính duy nhất của tên đăng nhập, email} [Đ1-A3] {trước khi tạo tài khoản với quyền mặc định là Customer. Người đăng ký không được tự chọn hoặc nâng cấp lên quyền Staff/Admin. Sau khi đăng ký, hệ thống tạo hồ sơ khách hàng tương ứng để liên kết với tài khoản.}
 
 ### **3.2. Đăng nhập**
 
-Người dùng nhập tên đăng nhập và mật khẩu. Servlet tiếp nhận yêu cầu, gọi DAO kiểm tra thông tin tài khoản trong cơ sở dữ liệu. Nếu hợp lệ, hệ thống tạo Session, lưu thông tin người dùng và vai trò, sau đó điều hướng đến giao diện tương ứng. Trường hợp sai thông tin, hệ thống hiển thị thông báo lỗi. Guest có thể tiếp tục sử dụng các chức năng công khai mà không cần đăng nhập.
+Người dùng nhập tên đăng nhập và mật khẩu. Servlet tiếp nhận yêu cầu, gọi DAO kiểm tra thông tin tài khoản trong cơ sở dữ liệu. [Đ1-A3, Đ1-A5, Đ1-B3, Đ1-B4] {Nếu hợp lệ, hệ thống tạo Session, lưu thông tin người dùng và vai trò, sau đó điều hướng đến giao diện tương ứng. Trường hợp sai thông tin, hệ thống hiển thị thông báo lỗi.} Guest có thể tiếp tục sử dụng các chức năng công khai mà không cần đăng nhập.
 
 ### **3.3. Quản lý loại phòng**
 
-Quản lý danh mục loại phòng với các thông tin: mã loại phòng, tên loại phòng, mô tả, sức chứa tiêu chuẩn, tiện nghi và giá phòng cơ bản. Admin có quyền xem, tìm kiếm, thêm, cập nhật và xóa loại phòng khi loại phòng chưa được sử dụng bởi phòng nào hoặc chưa phát sinh dữ liệu liên quan. Staff chỉ được xem và tìm kiếm thông tin loại phòng. Customer và Guest chỉ được xem thông tin loại phòng được công khai.
+Quản lý danh mục loại phòng với các thông tin: mã loại phòng, tên loại phòng, mô tả, sức chứa tiêu chuẩn, tiện nghi và giá phòng cơ bản. [Đ1-C1, Đ1-C2] {Admin có quyền xem, tìm kiếm, thêm, cập nhật và xóa loại phòng khi loại phòng chưa được sử dụng bởi phòng nào hoặc chưa phát sinh dữ liệu liên quan.} Staff chỉ được xem và tìm kiếm thông tin loại phòng. Customer và Guest chỉ được xem thông tin loại phòng được công khai.
 
 ### **3.4. Quản lý phòng**
 
-Mỗi phòng gồm các thông tin: mã phòng, số phòng, mã loại phòng, tầng, sức chứa, giá thuê, tình trạng và mô tả. Hệ thống hỗ trợ xem danh sách, chi tiết, tìm kiếm, thêm, cập nhật và xóa phòng theo điều kiện nghiệp vụ. Admin có toàn quyền quản lý dữ liệu phòng; Staff chỉ được xem, tìm kiếm và cập nhật tình trạng vận hành của phòng. Customer/Guest chỉ được xem thông tin phòng được phép công khai.
+[Đ1-C3] {Mỗi phòng gồm các thông tin: mã phòng, số phòng, mã loại phòng, tầng, sức chứa, giá thuê, tình trạng và mô tả. Hệ thống hỗ trợ xem danh sách, chi tiết, tìm kiếm, thêm, cập nhật và xóa phòng theo điều kiện nghiệp vụ. Admin có toàn quyền quản lý dữ liệu phòng;} [Đ1-D2] {Staff chỉ được xem, tìm kiếm và cập nhật tình trạng vận hành của phòng.} Customer/Guest chỉ được xem thông tin phòng được phép công khai.
 
 Các trạng thái phòng gồm:
 
@@ -128,39 +128,39 @@ Các trạng thái phòng gồm:
 
 Không được nhận phòng đối với phòng đang thuê, đang dọn dẹp hoặc bảo trì. Việc kiểm tra phòng còn khả dụng cho một khoảng thời gian đặt trước phải dựa trên lịch đặt phòng và lưu trú hiện có, không chỉ dựa vào trạng thái hiện tại của phòng.
 
-Trạng thái phòng được cập nhật theo quy trình vận hành: khi nhận phòng, hệ thống chuyển sang Occupied; khi khách trả phòng, phòng chuyển sang Cleaning; sau khi vệ sinh hoàn tất, Staff cập nhật thành Available. Nếu phát hiện hư hỏng, phòng được chuyển sang Maintenance cho đến khi đủ điều kiện khai thác trở lại.
+[Đ1-C4, Đ1-D2] {Trạng thái phòng được cập nhật theo quy trình vận hành: khi nhận phòng, hệ thống chuyển sang Occupied; khi khách trả phòng, phòng chuyển sang Cleaning; sau khi vệ sinh hoàn tất, Staff cập nhật thành Available. Nếu phát hiện hư hỏng, phòng được chuyển sang Maintenance cho đến khi đủ điều kiện khai thác trở lại.}
 
 ### **3.5. Quản lý khách hàng**
 
-Thông tin khách hàng bao gồm: mã khách hàng, họ tên, ngày sinh, giới tính, số điện thoại, email, địa chỉ và số giấy tờ tùy thân. Các chức năng chính gồm xem danh sách, xem chi tiết, tìm kiếm, thêm và cập nhật thông tin khách hàng. Staff/Admin có thể tạo hồ sơ khách hàng cho khách đến trực tiếp mà không cần khách phải có tài khoản đăng nhập.
+[Đ1-A4, Đ1-D3] {Thông tin khách hàng bao gồm: mã khách hàng, họ tên, ngày sinh, giới tính, số điện thoại, email, địa chỉ và số giấy tờ tùy thân. Các chức năng chính gồm xem danh sách, xem chi tiết, tìm kiếm, thêm và cập nhật thông tin khách hàng. Staff/Admin có thể tạo hồ sơ khách hàng cho khách đến trực tiếp mà không cần khách phải có tài khoản đăng nhập.}
 
-Mỗi khách hàng có mã định danh duy nhất; số điện thoại và giấy tờ tùy thân phải được kiểm tra tính hợp lệ. Hồ sơ khách hàng có thể liên kết với tài khoản Customer tương ứng. Dữ liệu khách hàng cần được bảo mật và chỉ hiển thị cho người có quyền phù hợp.
+[Đ1-D3] {Mỗi khách hàng có mã định danh duy nhất; số điện thoại và giấy tờ tùy thân phải được kiểm tra tính hợp lệ.} Hồ sơ khách hàng có thể liên kết với tài khoản Customer tương ứng. Dữ liệu khách hàng cần được bảo mật và chỉ hiển thị cho người có quyền phù hợp.
 
 ### **3.6. Quản lý đặt phòng**
 
 Ghi nhận yêu cầu đặt phòng thông qua đơn đặt phòng, gồm: mã đặt phòng, mã khách hàng, loại phòng được lựa chọn, số lượng phòng, ngày đặt, ngày nhận phòng, ngày dự kiến trả phòng, số lượng khách, yêu cầu bổ sung, tổng tiền dự kiến, số tiền đặt cọc, thời hạn giữ phòng và trạng thái đơn.
 
-Customer đặt phòng theo **loại phòng và số lượng phòng**, không lựa chọn số phòng cụ thể. Staff/Admin sẽ phân công phòng thực tế khi xác nhận hoặc trước thời điểm khách nhận phòng.
+[Đ1-E1] {Customer đặt phòng theo **loại phòng và số lượng phòng**, không lựa chọn số phòng cụ thể.} Staff/Admin sẽ phân công phòng thực tế khi xác nhận hoặc trước thời điểm khách nhận phòng.
 
 **Quy trình đặt phòng trực tuyến:**
 
-Customer nhập ngày nhận phòng, ngày trả phòng, số lượng khách, số lượng phòng và ngân sách dự kiến. Hệ thống kiểm tra khả năng đáp ứng dựa trên số lượng phòng thực tế còn khả dụng theo từng loại phòng trong khoảng thời gian yêu cầu. Kết quả tìm kiếm hiển thị các loại phòng phù hợp cùng thông tin giá thuê, sức chứa, tiện nghi và số lượng phòng còn có thể đặt. Hệ thống có thể sắp xếp kết quả theo mức độ phù hợp với nhu cầu, sức chứa và ngân sách của khách.
+[Đ1-E1] {Customer nhập ngày nhận phòng, ngày trả phòng, số lượng khách, số lượng phòng và ngân sách dự kiến. Hệ thống kiểm tra khả năng đáp ứng dựa trên số lượng phòng thực tế còn khả dụng theo từng loại phòng trong khoảng thời gian yêu cầu. Kết quả tìm kiếm hiển thị các loại phòng phù hợp cùng thông tin giá thuê, sức chứa, tiện nghi và số lượng phòng còn có thể đặt.} Hệ thống có thể sắp xếp kết quả theo mức độ phù hợp với nhu cầu, sức chứa và ngân sách của khách.
 
-Customer lựa chọn loại phòng, số lượng phòng cần đặt và nhập thông tin cá nhân, thông tin người lưu trú. Trước khi ghi nhận đơn, hệ thống kiểm tra lại khả năng đáp ứng để đảm bảo số lượng phòng vẫn còn đủ.
+[Đ1-E2] {Customer lựa chọn loại phòng, số lượng phòng cần đặt và nhập thông tin cá nhân, thông tin người lưu trú. Trước khi ghi nhận đơn, hệ thống kiểm tra lại khả năng đáp ứng để đảm bảo số lượng phòng vẫn còn đủ.}
 
-Nếu đáp ứng đủ điều kiện, hệ thống tạo đơn đặt phòng với trạng thái **Chờ xác nhận (Pending)** và tạm giữ số lượng phòng tương ứng trong **15 phút**. Trong thời gian này, Customer cần hoàn tất bước gửi yêu cầu và thực hiện đặt cọc theo hướng dẫn của khách sạn nếu đơn được chấp nhận. Staff/Admin tiếp nhận, kiểm tra thông tin và xác nhận hoặc từ chối đơn. Nếu hết thời hạn giữ chỗ mà đơn chưa được xác nhận hoặc không đáp ứng điều kiện đặt cọc, hệ thống tự động chuyển đơn sang trạng thái hết hiệu lực và giải phóng số lượng phòng đã giữ.
+[Đ1-E2, Đ1-E4, Đ1-E7, Đ1-E8] {Nếu đáp ứng đủ điều kiện, hệ thống tạo đơn đặt phòng với trạng thái **Chờ xác nhận (Pending)** và tạm giữ số lượng phòng tương ứng trong **15 phút**. Trong thời gian này, Customer cần hoàn tất bước gửi yêu cầu và thực hiện đặt cọc theo hướng dẫn của khách sạn nếu đơn được chấp nhận. Staff/Admin tiếp nhận, kiểm tra thông tin và xác nhận hoặc từ chối đơn. Nếu hết thời hạn giữ chỗ mà đơn chưa được xác nhận hoặc không đáp ứng điều kiện đặt cọc, hệ thống tự động chuyển đơn sang trạng thái hết hiệu lực và giải phóng số lượng phòng đã giữ.}
 
 Sau khi đơn được xác nhận, Customer thực hiện đặt cọc theo chính sách của khách sạn. Đơn chỉ được xem là hoàn tất điều kiện giữ chỗ khi tiền cọc được ghi nhận hợp lệ. Customer có thể theo dõi trạng thái đơn, thông tin đặt cọc, thời hạn thanh toán và thực hiện yêu cầu hủy theo chính sách của khách sạn.
 
 **Quy trình đặt phòng tại quầy:**
 
-Khi khách đến trực tiếp, Staff/Admin tiếp nhận yêu cầu về ngày nhận phòng, ngày trả phòng và số lượng khách. Nhân viên nhập thông tin vào hệ thống để kiểm tra khả năng đáp ứng của các loại phòng trong khoảng thời gian khách yêu cầu. Hệ thống hiển thị danh sách loại phòng còn khả dụng và số lượng phòng có thể đặt để nhân viên tư vấn, lựa chọn phương án phù hợp với nhu cầu của khách.
+[Đ1-E9] {Khi khách đến trực tiếp, Staff/Admin tiếp nhận yêu cầu về ngày nhận phòng, ngày trả phòng và số lượng khách. Nhân viên nhập thông tin vào hệ thống để kiểm tra khả năng đáp ứng của các loại phòng trong khoảng thời gian khách yêu cầu. Hệ thống hiển thị danh sách loại phòng còn khả dụng và số lượng phòng có thể đặt để nhân viên tư vấn, lựa chọn phương án phù hợp với nhu cầu của khách.}
 
-Sau khi khách đồng ý, Staff/Admin tìm kiếm hồ sơ khách hàng đã tồn tại hoặc tạo hồ sơ khách hàng mới, nhập thông tin đặt phòng và xác nhận đơn. Nếu đáp ứng đủ điều kiện, hệ thống tạo đơn với trạng thái **Đã xác nhận (Confirmed)**. Tiền cọc được ghi nhận theo chính sách của khách sạn. Nếu khách nhận phòng ngay, Staff/Admin tiếp tục thực hiện thủ tục nhận phòng, phân công phòng thực tế và cập nhật trạng thái đơn thành **Đã nhận phòng (CheckedIn)**.
+[Đ1-E9] {Sau khi khách đồng ý, Staff/Admin tìm kiếm hồ sơ khách hàng đã tồn tại hoặc tạo hồ sơ khách hàng mới, nhập thông tin đặt phòng và xác nhận đơn. Nếu đáp ứng đủ điều kiện, hệ thống tạo đơn với trạng thái **Đã xác nhận (Confirmed)**.} Tiền cọc được ghi nhận theo chính sách của khách sạn. Nếu khách nhận phòng ngay, Staff/Admin tiếp tục thực hiện thủ tục nhận phòng, phân công phòng thực tế và cập nhật trạng thái đơn thành **Đã nhận phòng (CheckedIn)**.
 
 **Quy trình đặt cọc:**
 
-Khách sạn áp dụng mức đặt cọc mặc định là **20% tổng tiền phòng dự kiến** để đảm bảo việc giữ chỗ. Khi đơn được xác nhận, hệ thống tính số tiền cọc cần thanh toán và ghi nhận thời hạn thanh toán. Customer có thể thanh toán bằng phương thức được khách sạn hỗ trợ; Staff/Admin kiểm tra và xác nhận giao dịch trước khi ghi nhận tiền cọc thành công.
+[Đ1-E1] {Khách sạn áp dụng mức đặt cọc mặc định là **20% tổng tiền phòng dự kiến** để đảm bảo việc giữ chỗ.} Khi đơn được xác nhận, hệ thống tính số tiền cọc cần thanh toán và ghi nhận thời hạn thanh toán. Customer có thể thanh toán bằng phương thức được khách sạn hỗ trợ; Staff/Admin kiểm tra và xác nhận giao dịch trước khi ghi nhận tiền cọc thành công.
 
 Nếu khách không thanh toán tiền cọc trong thời hạn quy định, đơn có thể bị hủy theo chính sách của khách sạn và số lượng phòng được giải phóng. Đối với khách đặt phòng trực tiếp tại quầy, Staff/Admin có thể ghi nhận tiền cọc ngay tại thời điểm tạo đơn.
 
@@ -189,28 +189,28 @@ Khi khách trả phòng, Staff/Admin ghi nhận ngày trả phòng thực tế, 
 
 **Trạng thái đơn đặt phòng:**
 
-* **Chờ xác nhận (Pending):** Đơn đã được gửi và đang chờ Staff/Admin xác nhận. Số lượng phòng tương ứng được tạm giữ trong thời hạn quy định.  
-* **Đã xác nhận (Confirmed):** Đơn đã được khách sạn xác nhận, số lượng phòng tương ứng được ghi nhận trong lịch đặt phòng. Đơn cần đáp ứng điều kiện đặt cọc theo chính sách.  
-* **Bị từ chối (Rejected):** Đơn không được khách sạn chấp nhận. Số lượng phòng đã tạm giữ được giải phóng.  
-* **Đã hủy (Cancelled):** Đơn đã bị Customer hoặc Staff/Admin hủy theo chính sách của khách sạn. Tiền cọc được xử lý theo quy định và số lượng phòng được giải phóng nếu chưa phát sinh lượt lưu trú.  
+* **Chờ xác nhận (Pending):** [Đ1-E2] {Đơn đã được gửi và đang chờ Staff/Admin xác nhận. Số lượng phòng tương ứng được tạm giữ trong thời hạn quy định.}  
+* **Đã xác nhận (Confirmed):** [Đ1-E7, Đ1-E9] {Đơn đã được khách sạn xác nhận, số lượng phòng tương ứng được ghi nhận trong lịch đặt phòng.} Đơn cần đáp ứng điều kiện đặt cọc theo chính sách.  
+* **Bị từ chối (Rejected):** [Đ1-E8] {Đơn không được khách sạn chấp nhận. Số lượng phòng đã tạm giữ được giải phóng.}  
+* **Đã hủy (Cancelled):** [Đ1-E8] {Đơn đã bị Customer hoặc Staff/Admin hủy theo chính sách của khách sạn.} Tiền cọc được xử lý theo quy định và số lượng phòng được giải phóng nếu chưa phát sinh lượt lưu trú.  
 * **Đã nhận phòng (CheckedIn):** Khách đã đến khách sạn, hoàn tất thủ tục nhận phòng và được phân công phòng thực tế.  
 * **Hoàn tất (Completed):** Khách đã trả phòng và kết thúc lượt lưu trú. Trạng thái này không đồng nghĩa với việc hóa đơn đã được thanh toán đầy đủ.  
 * **Không đến (NoShow):** Khách không đến nhận phòng theo thời hạn quy định. Đơn được xử lý theo chính sách NoShow và phòng được giải phóng sau khi hoàn tất xử lý.  
-* **Hết hiệu lực (Expired):** Đơn Pending đã hết thời hạn giữ chỗ mà chưa được xác nhận hoặc chưa đáp ứng điều kiện cần thiết. Số lượng phòng được giải phóng.
+* **Hết hiệu lực (Expired):** [Đ1-E4, Đ1-E7] {Đơn Pending đã hết thời hạn giữ chỗ mà chưa được xác nhận hoặc chưa đáp ứng điều kiện cần thiết. Số lượng phòng được giải phóng.}
 
 **Quy tắc nghiệp vụ:**
 
-* Ngày trả phòng phải sau ngày nhận phòng.  
-* Khách hàng chỉ được lựa chọn loại phòng có đủ số lượng phòng khả dụng trong toàn bộ khoảng thời gian lưu trú.  
-* Customer đặt phòng theo loại phòng và số lượng phòng; việc phân công số phòng cụ thể do Staff/Admin thực hiện, thông thường tại thời điểm nhận phòng.  
+* [Đ1-E1] {Ngày trả phòng phải sau ngày nhận phòng.}  
+* [Đ1-E1] {Khách hàng chỉ được lựa chọn loại phòng có đủ số lượng phòng khả dụng trong toàn bộ khoảng thời gian lưu trú.}  
+* [Đ1-E1] {Customer đặt phòng theo loại phòng và số lượng phòng; việc phân công số phòng cụ thể do Staff/Admin thực hiện, thông thường tại thời điểm nhận phòng.}  
 * Một phòng thực tế không được phân công cho nhiều đơn đặt phòng hoặc lượt lưu trú có thời gian hiệu lực trùng nhau.  
-* Khi kiểm tra khả năng đáp ứng, hệ thống phải xét các đơn Pending còn thời hạn giữ phòng, các đơn Confirmed đã đáp ứng điều kiện giữ chỗ và các lượt lưu trú CheckedIn có khoảng thời gian giao nhau với thời gian khách yêu cầu.  
-* Không tính các đơn Rejected, Cancelled, NoShow đã được xử lý giải phóng phòng, các đơn Expired và các đơn Pending đã hết thời hạn giữ phòng.  
+* [Đ1-E3] {Khi kiểm tra khả năng đáp ứng, hệ thống phải xét các đơn Pending còn thời hạn giữ phòng, các đơn Confirmed đã đáp ứng điều kiện giữ chỗ và các lượt lưu trú CheckedIn có khoảng thời gian giao nhau với thời gian khách yêu cầu.}  
+* [Đ1-E4, Đ1-E8] {Không tính các đơn Rejected, Cancelled, NoShow đã được xử lý giải phóng phòng, các đơn Expired và các đơn Pending đã hết thời hạn giữ phòng.}  
 * Đơn Completed không tiếp tục chiếm tồn kho phòng trong các khoảng thời gian tương lai.  
-* Hệ thống phải kiểm tra lại số lượng phòng khả dụng tại thời điểm tạo và xác nhận đơn, đồng thời thực hiện thao tác giữ phòng một cách nhất quán để tránh tình trạng đặt vượt số lượng phòng thực tế.  
-* Khi hai khách hàng gửi yêu cầu đặt cùng một loại phòng trong thời gian gần như đồng thời, hệ thống phải đảm bảo chỉ giao dịch đáp ứng đủ số lượng phòng mới được ghi nhận thành công. Việc kiểm tra và giữ phòng cần được thực hiện trong cùng một giao dịch xử lý dữ liệu để tránh đặt trùng.  
-* Việc hủy đơn, từ chối đơn, hết hiệu lực hoặc xử lý NoShow phải cập nhật tồn kho phòng tương ứng, đảm bảo phòng có thể được đặt lại khi đủ điều kiện.  
-* Phòng đang bảo trì, đang dọn dẹp hoặc không đủ điều kiện phục vụ không được tính vào số lượng phòng khả dụng.  
+* [Đ1-E3, Đ1-E7] {Hệ thống phải kiểm tra lại số lượng phòng khả dụng tại thời điểm tạo và xác nhận đơn, đồng thời thực hiện thao tác giữ phòng một cách nhất quán để tránh tình trạng đặt vượt số lượng phòng thực tế.}  
+* [Đ1-E3] {Khi hai khách hàng gửi yêu cầu đặt cùng một loại phòng trong thời gian gần như đồng thời, hệ thống phải đảm bảo chỉ giao dịch đáp ứng đủ số lượng phòng mới được ghi nhận thành công. Việc kiểm tra và giữ phòng cần được thực hiện trong cùng một giao dịch xử lý dữ liệu để tránh đặt trùng.}  
+* [Đ1-E4, Đ1-E8] {Việc hủy đơn, từ chối đơn, hết hiệu lực hoặc xử lý NoShow phải cập nhật tồn kho phòng tương ứng, đảm bảo phòng có thể được đặt lại khi đủ điều kiện.}  
+* [Đ1-E3] {Phòng đang bảo trì, đang dọn dẹp hoặc không đủ điều kiện phục vụ không được tính vào số lượng phòng khả dụng.}  
 * Tiền cọc phải được ghi nhận thành một giao dịch thanh toán riêng, có số tiền, thời gian, phương thức và trạng thái giao dịch.  
 * Khi hủy phòng, hệ thống phải xác định số tiền được hoàn và số tiền bị khấu trừ dựa trên chính sách tại thời điểm hủy.  
 * Việc cập nhật trạng thái đơn đặt phòng, tiền cọc và tình trạng phòng thực tế phải tuân thủ đúng quy trình nghiệp vụ, tránh làm sai lệch dữ liệu giữa các chức năng.
@@ -349,18 +349,18 @@ Hệ thống có thể tổng hợp điểm đánh giá trung bình để hiển
 
 Hệ thống hỗ trợ tìm kiếm theo các tiêu chí:
 
-* **Phòng:** Mã/số phòng, loại phòng, sức chứa, tình trạng và thời gian còn khả dụng.  
-* **Loại phòng:** Mã hoặc tên loại phòng.  
-* **Khách hàng:** Mã, họ tên, số điện thoại.  
-* **Đơn đặt phòng:** Mã đơn, khách hàng, thời gian lưu trú, trạng thái.  
+* **Phòng:** [Đ1-D2] {Mã/số phòng, loại phòng, sức chứa, tình trạng và thời gian còn khả dụng.}  
+* **Loại phòng:** [Đ1-C1] {Mã hoặc tên loại phòng.}  
+* **Khách hàng:** [Đ1-D3] {Mã, họ tên, số điện thoại.}  
+* **Đơn đặt phòng:** [Đ1-E6] {Mã đơn, khách hàng, thời gian lưu trú, trạng thái.}  
 * **Phiếu thuê:** Mã phiếu, khách hàng, phòng, trạng thái lưu trú.  
 * **Dịch vụ:** Mã dịch vụ, tên dịch vụ, trạng thái kinh doanh.  
 * **Hóa đơn và thanh toán:** Mã hóa đơn, khách hàng, trạng thái thanh toán, thời gian giao dịch.  
 * **Đánh giá:** Khách hàng, số sao, nội dung và thời gian đánh giá.  
-* **Tài khoản:** Tên đăng nhập, vai trò.  
+* **Tài khoản:** [Đ1-B1] {Tên đăng nhập, vai trò.}  
 * **Khách hàng thân thiết:** Mã khách hàng, hạng thành viên, điểm tích lũy.
 
-Kết quả tìm kiếm được giới hạn theo quyền truy cập của từng nhóm người dùng. Customer chỉ được tìm kiếm và xem dữ liệu thuộc tài khoản của mình đối với các thông tin cá nhân, đơn đặt phòng, hóa đơn và giao dịch.
+[Đ1-E5] {Kết quả tìm kiếm được giới hạn theo quyền truy cập của từng nhóm người dùng. Customer chỉ được tìm kiếm và xem dữ liệu thuộc tài khoản của mình đối với các thông tin cá nhân, đơn đặt phòng, hóa đơn và giao dịch.}
 
 ## **4\. QUY TRÌNH NGHIỆP VỤ TỔNG THỂ**
 
@@ -417,23 +417,23 @@ Hệ thống đáp ứng năm nhóm chức năng cơ bản trên các đối tư
 | **Read – Xem** | Xem danh sách và chi tiết tài khoản, loại phòng, phòng, khách hàng, đơn đặt phòng, phiếu thuê, dịch vụ, hóa đơn, thanh toán, thông tin thành viên, lịch đặt phòng và đánh giá. |
 | **Create – Thêm** | Đăng ký tài khoản Customer; Admin tạo tài khoản nội bộ; Admin thêm loại phòng, phòng và dịch vụ; Staff/Admin thêm khách hàng, đơn đặt phòng tại quầy, phiếu thuê và ghi nhận dịch vụ phát sinh; Customer tạo yêu cầu đặt phòng và đánh giá sau lưu trú. |
 | **Update – Cập nhật** | Cập nhật tài khoản cá nhân; Admin cập nhật loại phòng, thông tin phòng và dịch vụ; Staff/Admin cập nhật thông tin khách hàng, trạng thái đơn đặt phòng, tình trạng phòng, phiếu thuê, dịch vụ phát sinh, hóa đơn và thanh toán theo quyền hạn; Admin cập nhật chính sách và chương trình thành viên. |
-| **Delete – Xóa** | Admin quản lý việc xóa hoặc khóa tài khoản; xóa loại phòng, phòng, dịch vụ khi chưa phát sinh dữ liệu liên quan. Ưu tiên ngừng hoạt động thay vì xóa dữ liệu đã có giao dịch. Đơn đặt phòng và giao dịch đã phát sinh cần được xử lý bằng trạng thái nghiệp vụ thay vì xóa trực tiếp. |
+| **Delete – Xóa** | [Đ1-B6, Đ1-C2, Đ1-C4] {Admin quản lý việc xóa hoặc khóa tài khoản; xóa loại phòng, phòng, dịch vụ khi chưa phát sinh dữ liệu liên quan. Ưu tiên ngừng hoạt động thay vì xóa dữ liệu đã có giao dịch. Đơn đặt phòng và giao dịch đã phát sinh cần được xử lý bằng trạng thái nghiệp vụ thay vì xóa trực tiếp.} |
 | **Search – Tìm kiếm** | Tìm kiếm tài khoản, loại phòng, phòng, khách hàng, đơn đặt phòng, phiếu thuê, dịch vụ, hóa đơn, thanh toán, thành viên và đánh giá theo các tiêu chí tương ứng. |
 
-Đối với dữ liệu đã phát sinh giao dịch, hệ thống ưu tiên khóa hoặc ngừng hoạt động thay vì xóa trực tiếp nhằm bảo toàn lịch sử và đảm bảo tính toàn vẹn dữ liệu. Các chức năng Customer chỉ được thao tác trên dữ liệu thuộc tài khoản của mình; Staff thực hiện nghiệp vụ vận hành; Admin có toàn bộ quyền của Staff và quyền quản trị hệ thống.
+[Đ1-B6, Đ1-C1, Đ1-C4] {Đối với dữ liệu đã phát sinh giao dịch, hệ thống ưu tiên khóa hoặc ngừng hoạt động thay vì xóa trực tiếp nhằm bảo toàn lịch sử và đảm bảo tính toàn vẹn dữ liệu.} Các chức năng Customer chỉ được thao tác trên dữ liệu thuộc tài khoản của mình; Staff thực hiện nghiệp vụ vận hành; Admin có toàn bộ quyền của Staff và quyền quản trị hệ thống.
 
 ## **6\. KIỂM SOÁT QUYỀN TRUY CẬP (FILTER)**
 
-Filter được sử dụng để kiểm tra trạng thái đăng nhập và quyền hạn trước khi cho phép truy cập các chức năng. Cụ thể, hệ thống kiểm tra Session, xác định vai trò Guest/Customer/Staff/Admin, ngăn chặn truy cập trái phép và điều hướng người dùng đến trang phù hợp. Guest chỉ được truy cập chức năng công khai; Customer chỉ được sử dụng chức năng dành cho khách hàng và dữ liệu thuộc tài khoản của mình; Staff được thực hiện nghiệp vụ vận hành; Admin được thực hiện toàn bộ nghiệp vụ của Staff và các chức năng quản trị.
+[Đ1-A1, Đ1-D1] {Filter được sử dụng để kiểm tra trạng thái đăng nhập và quyền hạn trước khi cho phép truy cập các chức năng. Cụ thể, hệ thống kiểm tra Session, xác định vai trò Guest/Customer/Staff/Admin, ngăn chặn truy cập trái phép và điều hướng người dùng đến trang phù hợp.} Guest chỉ được truy cập chức năng công khai; Customer chỉ được sử dụng chức năng dành cho khách hàng và dữ liệu thuộc tài khoản của mình; Staff được thực hiện nghiệp vụ vận hành; Admin được thực hiện toàn bộ nghiệp vụ của Staff và các chức năng quản trị.
 
 Việc phân quyền cụ thể được áp dụng như sau:
 
-* **Guest:** Chỉ được truy cập các chức năng công khai như xem thông tin khách sạn, loại phòng, phòng và đăng ký, đăng nhập.  
-* **Customer:** Được quản lý thông tin cá nhân, đặt phòng, thanh toán, xem thông báo, sử dụng chương trình thành viên và gửi đánh giá. Chỉ được truy cập dữ liệu thuộc tài khoản của mình.  
-* **Staff:** Được thực hiện các nghiệp vụ vận hành như tra cứu phòng, cập nhật tình trạng phòng, quản lý khách hàng, đặt phòng, nhận phòng, trả phòng, thanh toán, vệ sinh, bảo trì, ghi nhận dịch vụ và xử lý đánh giá. Không được CRUD thông tin cơ bản của phòng và loại phòng.  
+* **Guest:** [Đ1-A1] {Chỉ được truy cập các chức năng công khai như xem thông tin khách sạn, loại phòng, phòng và đăng ký, đăng nhập.}  
+* **Customer:** [Đ1-E5] {Được quản lý thông tin cá nhân, đặt phòng, thanh toán, xem thông báo, sử dụng chương trình thành viên và gửi đánh giá. Chỉ được truy cập dữ liệu thuộc tài khoản của mình.}  
+* **Staff:** [Đ1-D1] {Được thực hiện các nghiệp vụ vận hành như tra cứu phòng, cập nhật tình trạng phòng, quản lý khách hàng, đặt phòng, nhận phòng, trả phòng, thanh toán, vệ sinh, bảo trì, ghi nhận dịch vụ và xử lý đánh giá. Không được CRUD thông tin cơ bản của phòng và loại phòng.}  
 * **Admin:** Có toàn bộ quyền của Staff, đồng thời được CRUD phòng, loại phòng, dịch vụ, quản lý tài khoản, thiết lập chính sách, quản lý chương trình thành viên và xem báo cáo thống kê.
 
-Lưu ý: Việc phân quyền không chỉ thực hiện bằng cách ẩn các chức năng trên giao diện JSP mà còn phải kiểm tra tại các Servlet xử lý nghiệp vụ. Đặc biệt, cần kiểm tra quyền sở hữu dữ liệu đối với Customer, tránh trường hợp người dùng thay đổi ID trên URL để xem hoặc chỉnh sửa đơn đặt phòng, hóa đơn và thông tin của khách hàng khác.
+[Đ1-E5] {Lưu ý: Việc phân quyền không chỉ thực hiện bằng cách ẩn các chức năng trên giao diện JSP mà còn phải kiểm tra tại các Servlet xử lý nghiệp vụ. Đặc biệt, cần kiểm tra quyền sở hữu dữ liệu đối với Customer, tránh trường hợp người dùng thay đổi ID trên URL để xem hoặc chỉnh sửa đơn đặt phòng, hóa đơn và thông tin của khách hàng khác.}
 
 ## **7\. GHI CHÚ CÁC NỘI DUNG ĐÃ CHỈNH SỬA VÀ BỔ SUNG**
 
