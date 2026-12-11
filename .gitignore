@@ -21,3 +21,6 @@ src/main/java/db.properties
 .DS_Store
 Thumbs.db
 *.log
+/.metadata/
+
+Servers

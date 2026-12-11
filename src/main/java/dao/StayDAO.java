@@ -161,7 +161,6 @@ public class StayDAO {
                     r.setFloor(rs.getInt("floor"));
                     r.setStatus(rs.getString("status"));
                     r.setRoomTypeName(rs.getString("room_type_name"));
-                    r.setBasePrice(rs.getDouble("base_price"));
                     list.add(r);
                 }
             }

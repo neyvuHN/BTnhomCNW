@@ -23,7 +23,7 @@ public class CustomerInvoiceServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        Integer customerId = AuthUtils.getLoginCustomerId(req);
+        Integer customerId = AuthUtils.getSessionCustomerId(req);
         if (customerId == null) {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
