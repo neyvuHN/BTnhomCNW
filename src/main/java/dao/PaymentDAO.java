@@ -133,6 +133,10 @@ public class PaymentDAO {
             }
 
             conn.commit();
+
+            if (AppConstants.PAYMENT_STATUS_PAID.equals(newStatus)) {
+                new LoyaltyDAO().earnPointsForPaidInvoice(customerId, invoiceId, finalPayable);
+            }
             return true;
         } catch (Exception e) {
             DBUtils.rollbackQuietly(conn);
