@@ -46,7 +46,7 @@ Customer là khách hàng đã đăng ký và đăng nhập tài khoản, đư�
 * **Đặt phòng trực tuyến:** [Đ1-E1] {Lựa chọn loại phòng, nhập ngày nhận – trả phòng, số lượng phòng, số lượng khách và gửi yêu cầu đặt phòng; theo dõi trạng thái xác nhận của đơn.}  
 * **Quản lý đặt phòng:** Xem lịch sử đặt phòng, chi tiết đơn, thực hiện đặt cọc và hủy đặt phòng theo chính sách của khách sạn.  
 * **Quản lý thanh toán:** Xem hóa đơn, thông tin tiền cọc, các khoản thanh toán, hoàn tiền và lịch sử giao dịch.  
-* **Quản lý dịch vụ phát sinh:** Xem danh sách dịch vụ đã sử dụng trong thời gian lưu trú và chi phí tương ứng.  
+* [Đ2-B1] {**Quản lý dịch vụ phát sinh:** Xem danh sách dịch vụ đã sử dụng trong thời gian lưu trú và chi phí tương ứng.}  
 * **Chương trình khách hàng thân thiết:** Theo dõi điểm tích lũy, hạng thành viên, ưu đãi hiện tại và sử dụng điểm để giảm giá theo quy định.  
 * **Thông báo:** Nhận thông báo về trạng thái đơn đặt phòng, thời hạn thanh toán tiền cọc, lịch nhận phòng và các thông tin liên quan.  
 * **Đánh giá dịch vụ:** Gửi đánh giá sau khi hoàn tất lưu trú; xem phản hồi từ khách sạn.

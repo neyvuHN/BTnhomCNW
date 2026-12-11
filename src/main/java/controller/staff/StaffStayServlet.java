@@ -8,7 +8,10 @@ import java.util.Map;
 
 import dao.InvoiceDAO;
 import dao.PaymentDAO;
+import dao.RoomUpgradeDAO;
+import dao.ServiceDAO;
 import dao.StayDAO;
+import dao.StayServiceDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -17,6 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import model.Booking;
 import model.Invoice;
 import model.Room;
+import model.Service;
 import model.Stay;
 import model.User;
 import utils.AuthUtils;
@@ -30,6 +34,9 @@ public class StaffStayServlet extends HttpServlet {
     private final StayDAO stayDAO = new StayDAO();
     private final InvoiceDAO invoiceDAO = new InvoiceDAO();
     private final PaymentDAO paymentDAO = new PaymentDAO();
+    private final ServiceDAO serviceDAO = new ServiceDAO();
+    private final StayServiceDAO stayServiceDAO = new StayServiceDAO();
+    private final RoomUpgradeDAO roomUpgradeDAO = new RoomUpgradeDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -42,6 +49,8 @@ public class StaffStayServlet extends HttpServlet {
             List<Stay> stays = stayDAO.search(keyword, status);
             List<Booking> confirmedBookings = stayDAO.findConfirmedBookings();
             List<Room> availableRooms = stayDAO.findAvailableRooms();
+            Map<Integer, Double> roomPriceMap = stayDAO.findAvailableRoomPrices();
+            List<Service> activeServices = serviceDAO.search(null, Boolean.TRUE);
 
             Map<Integer, Invoice> invoiceMap = new HashMap<>();
             for (Stay s : stays) {
@@ -54,6 +63,8 @@ public class StaffStayServlet extends HttpServlet {
             req.setAttribute("stays", stays);
             req.setAttribute("confirmedBookings", confirmedBookings);
             req.setAttribute("availableRooms", availableRooms);
+            req.setAttribute("roomPriceMap", roomPriceMap);
+            req.setAttribute("activeServices", activeServices);
             req.setAttribute("invoiceMap", invoiceMap);
             req.setAttribute("keyword", keyword != null ? keyword : "");
             req.setAttribute("status", status != null ? status : "all");
@@ -116,6 +127,28 @@ public class StaffStayServlet extends HttpServlet {
 
                 paymentDAO.recordPayment(invoiceId, amount, method, refCode, notes, staffId);
                 resp.sendRedirect(req.getContextPath() + "/staff/stays?msg=paid");
+                return;
+            }
+
+            if ("addService".equals(action)) {
+                int stayId = Integer.parseInt(req.getParameter("stayId"));
+                int serviceId = Integer.parseInt(req.getParameter("serviceId"));
+                int quantity = Integer.parseInt(req.getParameter("quantity"));
+                String notes = req.getParameter("notes");
+
+                stayServiceDAO.addServiceToStay(stayId, serviceId, quantity, staffId, notes);
+                resp.sendRedirect(req.getContextPath() + "/staff/stays?msg=service_added");
+                return;
+            }
+
+            if ("upgrade".equals(action)) {
+                int stayId = Integer.parseInt(req.getParameter("stayId"));
+                int newRoomId = Integer.parseInt(req.getParameter("newRoomId"));
+                double newRate = Double.parseDouble(req.getParameter("newNightlyRate"));
+                String reason = req.getParameter("reason");
+
+                roomUpgradeDAO.upgradeRoom(stayId, newRoomId, newRate, reason, staffId);
+                resp.sendRedirect(req.getContextPath() + "/staff/stays?msg=upgraded");
                 return;
             }
 

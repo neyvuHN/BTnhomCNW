@@ -1,19 +1,27 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, java.util.Map, java.text.NumberFormat, java.util.Locale, model.Stay, model.Booking, model.Room, model.Invoice" %>
+<%@ page import="java.util.List, java.util.Map, java.text.NumberFormat, java.util.Locale, model.Stay, model.Booking, model.Room, model.Invoice, model.Service" %>
 <%
     request.setAttribute("pageTitle", "Nhận phòng & Trả phòng");
     List<Stay> stays = (List<Stay>) request.getAttribute("stays");
     List<Booking> confirmedBookings = (List<Booking>) request.getAttribute("confirmedBookings");
     List<Room> availableRooms = (List<Room>) request.getAttribute("availableRooms");
+    Map<Integer, Double> roomPriceMap = (Map<Integer, Double>) request.getAttribute("roomPriceMap");
+    List<Service> activeServices = (List<Service>) request.getAttribute("activeServices");
     Map<Integer, Invoice> invoiceMap = (Map<Integer, Invoice>) request.getAttribute("invoiceMap");
     String keyword = request.getAttribute("keyword") != null ? (String) request.getAttribute("keyword") : "";
     String status = request.getAttribute("status") != null ? (String) request.getAttribute("status") : "all";
     String msg = request.getParameter("msg");
+    String preBookingId = request.getParameter("bookingId");
     String error = (String) request.getAttribute("error");
     NumberFormat nf = NumberFormat.getInstance(new Locale("vi", "VN"));
     String ctx = request.getContextPath();
 %>
 <jsp:include page="/WEB-INF/views/common/admin-header.jsp"/>
+
+<style>
+.checkin-card .form-group label { display: block; margin-bottom: 4px; font-weight: 500; }
+.checkin-card .form-control { width: 100%; max-width: 100%; box-sizing: border-box; }
+</style>
 
 <div class="admin-page-header" style="margin-bottom:20px;">
     <h2 style="margin:0;">Quản lý Lưu trú (Check-in / Check-out & Hóa đơn)</h2>
@@ -24,7 +32,9 @@
     <div style="padding:12px 16px; background:#e8f5e9; color:#2e7d32; border-radius:6px; margin-bottom:16px;">
         <%= "checkedin".equals(msg) ? "Đã nhận phòng (Check-in) và lập phiếu thuê thành công."
             : ("checkedout".equals(msg) ? "Đã trả phòng (Check-out), chuyển phòng sang Cleaning và lập hóa đơn."
-            : ("paid".equals(msg) ? "Đã ghi nhận thanh toán cho hóa đơn." : "")) %>
+            : ("paid".equals(msg) ? "Đã ghi nhận thanh toán cho hóa đơn."
+            : ("service_added".equals(msg) ? "Đã ghi nhận dịch vụ phát sinh vào phiếu thuê."
+            : ("upgraded".equals(msg) ? "Đã nâng cấp / đổi phòng thành công." : "")))) %>
     </div>
 <% } %>
 <% if (error != null && !error.isEmpty()) { %>
@@ -34,7 +44,7 @@
 <% } %>
 
 <div style="display:grid; grid-template-columns: 360px 1fr; gap:24px; align-items:start;">
-    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+    <div class="card checkin-card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden;">
         <h3 style="margin-top:0;">Nhận phòng (Check-in)</h3>
         <form method="post" action="<%= ctx %>/staff/stays">
             <input type="hidden" name="action" value="checkin"/>
@@ -44,15 +54,28 @@
                 <select id="bookingSelect" name="bookingId" class="form-control" onchange="fillFromBooking(this)">
                     <option value="">-- Khách vãng lai (Walk-in) --</option>
                     <% if (confirmedBookings != null) {
-                           for (Booking b : confirmedBookings) { %>
+                           for (Booking b : confirmedBookings) {
+                               boolean selected = preBookingId != null && preBookingId.equals(String.valueOf(b.getBookingId())); %>
                         <option value="<%= b.getBookingId() %>"
                                 data-customer="<%= b.getCustomerId() %>"
-                                data-checkout="<%= b.getCheckOutDate() %>">
+                                data-name="<%= b.getCustomerName() %>"
+                                data-roomtype="<%= b.getRoomTypeName() %>"
+                                data-roomtypeid="<%= b.getRoomTypeId() %>"
+                                data-checkout="<%= b.getCheckOutDate() %>"
+                                <%= selected ? "selected" : "" %>>
                             <%= b.getBookingCode() %> - <%= b.getCustomerName() %> (<%= b.getRoomTypeName() %>)
                         </option>
                     <%     }
                        } %>
                 </select>
+                <div id="bookingInfoBox" style="display:none; margin-top:8px; padding:10px 12px; background:#f4f7f5; border-left:3px solid #1b4332; border-radius:4px; font-size:13px;">
+                    <div><strong>Khách hàng:</strong> <span id="infoCustomerName"></span></div>
+                    <div><strong>Loại phòng đặt:</strong> <span id="infoRoomType"></span></div>
+                    <div><strong>Ngày trả dự kiến:</strong> <span id="infoCheckOut"></span></div>
+                    <div id="roomAvailabilityWarning" style="display:none; margin-top:6px; color:#c62828; font-weight:600;">
+                        Cảnh báo: Hạng phòng khách đặt hiện chưa có phòng Available!
+                    </div>
+                </div>
             </div>
 
             <div class="form-group" style="margin-bottom:12px;">
@@ -63,11 +86,14 @@
 
             <div class="form-group" style="margin-bottom:12px;">
                 <label>Chọn phòng trống (Available) *</label>
-                <select id="roomSelect" name="roomId" class="form-control" required>
+                <select id="roomSelect" name="roomId" class="form-control" required onchange="fillRoomPrice(this)">
                     <option value="">-- Chọn phòng --</option>
                     <% if (availableRooms != null) {
-                           for (Room r : availableRooms) { %>
-                        <option value="<%= r.getRoomId() %>">
+                           for (Room r : availableRooms) {
+                               Double bp = roomPriceMap != null ? roomPriceMap.get(r.getRoomId()) : null; %>
+                        <option value="<%= r.getRoomId() %>"
+                                data-roomtypeid="<%= r.getRoomTypeId() %>"
+                                data-price="<%= bp != null ? bp.longValue() : 0 %>">
                             Phòng <%= r.getRoomNumber() %> - <%= r.getRoomTypeName() %> (Tầng <%= r.getFloor() %>)
                         </option>
                     <%     }
@@ -94,7 +120,7 @@
         </form>
     </div>
 
-    <div class="card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+    <div class="card checkin-card" style="padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.06); overflow:hidden;">
         <form method="get" action="<%= ctx %>/staff/stays" style="display:flex; gap:10px; margin-bottom:16px;">
             <input type="text" name="keyword" class="form-control" placeholder="Tìm theo mã phiếu, tên khách, số phòng..."
                    value="<%= keyword %>" style="flex:1;"/>
@@ -146,14 +172,45 @@
                         </td>
                         <td style="padding:10px; text-align:right;">
                             <% if ("CheckedIn".equals(s.getStatus())) { %>
-                                <form method="post" action="<%= ctx %>/staff/stays"
-                                      style="display:inline-flex; gap:6px; align-items:center;">
-                                    <input type="hidden" name="action" value="checkout"/>
-                                    <input type="hidden" name="stayId" value="<%= s.getStayId() %>"/>
-                                    <input type="number" name="surcharge" class="form-control" placeholder="Phụ thu"
-                                           min="0" step="1000" style="width:95px;"/>
-                                    <button type="submit" class="btn btn-sm btn-warning">Trả phòng</button>
-                                </form>
+                                <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+                                    <form method="post" action="<%= ctx %>/staff/stays"
+                                          style="display:inline-flex; gap:6px; align-items:center;">
+                                        <input type="hidden" name="action" value="addService"/>
+                                        <input type="hidden" name="stayId" value="<%= s.getStayId() %>"/>
+                                        <select name="serviceId" class="form-control" required style="width:130px;">
+                                            <% if (activeServices != null) {
+                                                   for (Service sv : activeServices) { %>
+                                                <option value="<%= sv.getServiceId() %>"><%= sv.getServiceName() %></option>
+                                            <%     }
+                                               } %>
+                                        </select>
+                                        <input type="number" name="quantity" class="form-control" value="1" min="1" style="width:60px;"/>
+                                        <button type="submit" class="btn btn-sm btn-primary">+ Dịch vụ</button>
+                                    </form>
+                                    <form method="post" action="<%= ctx %>/staff/stays"
+                                          style="display:inline-flex; gap:6px; align-items:center;">
+                                        <input type="hidden" name="action" value="upgrade"/>
+                                        <input type="hidden" name="stayId" value="<%= s.getStayId() %>"/>
+                                        <select name="newRoomId" class="form-control" required style="width:120px;">
+                                            <option value="">Đổi phòng...</option>
+                                            <% if (availableRooms != null) {
+                                                   for (Room ar : availableRooms) { %>
+                                                <option value="<%= ar.getRoomId() %>">P.<%= ar.getRoomNumber() %></option>
+                                            <%     }
+                                               } %>
+                                        </select>
+                                        <input type="number" name="newNightlyRate" class="form-control" placeholder="Giá mới" required min="0" step="1000" style="width:95px;"/>
+                                        <button type="submit" class="btn btn-sm btn-secondary">Nâng cấp</button>
+                                    </form>
+                                    <form method="post" action="<%= ctx %>/staff/stays"
+                                          style="display:inline-flex; gap:6px; align-items:center;">
+                                        <input type="hidden" name="action" value="checkout"/>
+                                        <input type="hidden" name="stayId" value="<%= s.getStayId() %>"/>
+                                        <input type="number" name="surcharge" class="form-control" placeholder="Phụ thu"
+                                               min="0" step="1000" style="width:95px;"/>
+                                        <button type="submit" class="btn btn-sm btn-warning">Trả phòng</button>
+                                    </form>
+                                </div>
                             <% } %>
                             <% if (inv != null && !"Paid".equals(inv.getPaymentStatus())) { %>
                                 <form method="post" action="<%= ctx %>/staff/stays"
@@ -189,11 +246,45 @@
 <script>
 function fillFromBooking(sel) {
     const opt = sel.options[sel.selectedIndex];
+    const box = document.getElementById('bookingInfoBox');
+    const warn = document.getElementById('roomAvailabilityWarning');
     if (opt && opt.value) {
         document.getElementById('customerIdInput').value = opt.getAttribute('data-customer') || '';
         document.getElementById('expectedCheckOutInput').value = opt.getAttribute('data-checkout') || '';
+        document.getElementById('infoCustomerName').textContent = opt.getAttribute('data-name') || '';
+        document.getElementById('infoRoomType').textContent = opt.getAttribute('data-roomtype') || '';
+        document.getElementById('infoCheckOut').textContent = opt.getAttribute('data-checkout') || '';
+        if (box) box.style.display = 'block';
+
+        const reqTypeId = opt.getAttribute('data-roomtypeid');
+        const roomSel = document.getElementById('roomSelect');
+        let hasMatch = false;
+        if (roomSel && reqTypeId) {
+            for (let i = 0; i < roomSel.options.length; i++) {
+                if (roomSel.options[i].getAttribute('data-roomtypeid') === reqTypeId) {
+                    hasMatch = true;
+                    break;
+                }
+            }
+        }
+        if (warn) warn.style.display = hasMatch ? 'none' : 'block';
+    } else {
+        if (box) box.style.display = 'none';
+        if (warn) warn.style.display = 'none';
     }
 }
+function fillRoomPrice(sel) {
+    const opt = sel.options[sel.selectedIndex];
+    if (opt && opt.value) {
+        document.getElementById('nightlyRateInput').value = opt.getAttribute('data-price') || '';
+    }
+}
+window.addEventListener('DOMContentLoaded', function() {
+    const sel = document.getElementById('bookingSelect');
+    if (sel && sel.value) {
+        fillFromBooking(sel);
+    }
+});
 </script>
 
 <jsp:include page="/WEB-INF/views/common/admin-footer.jsp"/>
